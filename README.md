@@ -43,6 +43,8 @@ A thought bubble shows the first two moves of the search each opponent is really
 snap off. Beating one opponent unlocks the next. For a demo, **Settings > Unlock every opponent** opens all three.
 Stars: one for a win, two for a win without hints, three if you also never gave away a winning position.
 
+**Two players** share one device and choose 5 to 15 bars before the round.
+
 **Mystery Freezer** opens after you beat Uncle. It starts with 8 to 15 bars and you decide who goes first.
 The starter loses with 9 or 13 and wins with every other size. **Lucky sticks** collects the message found after each win.
 

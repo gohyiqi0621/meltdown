@@ -34,7 +34,7 @@
   ];
 
   /* ---------- saved progress ---------- */
-  const save = { stars: {}, sticks: [], best: 0, music: 5, sfx: 7, unlock: false };
+  const save = { stars: {}, sticks: [], best: 0, friendBars: 10, music: 5, sfx: 7, unlock: false };
   try { Object.assign(save, JSON.parse(localStorage.getItem("meltdown")) || {}); } catch { /* private mode: play without saving */ }
   function store() { try { localStorage.setItem("meltdown", JSON.stringify(save)); } catch { /* same */ } }
   const mysteryOpen = () => save.unlock || save.stars.uncle > 0;
@@ -178,10 +178,10 @@
     clearTimers();
     mode = kind; rival = id;
     human = starter === "you" ? "MAX" : "MIN"; // whoever starts is MAX
-    choosing = kind === "mystery";
+    choosing = kind === "mystery" || kind === "friend";
     // Mystery rounds: about half start from a lost size (9 or 13), so "always go first" fails.
     const surprise = Math.random() < 0.5 ? [9, 13][Math.floor(Math.random() * 2)] : [8, 10, 11, 12, 14, 15][Math.floor(Math.random() * 6)];
-    state = G.createState(choosing ? surprise : kind === "lesson" ? 8 : kind === "friend" ? G.START_BARS : LEVELS[id].bars);
+    state = G.createState(kind === "mystery" ? surprise : kind === "friend" ? save.friendBars : kind === "lesson" ? 8 : LEVELS[id].bars);
     moves = []; hints = 0; slips = 0; lesson = 0; turnCount = 0; busy = true;
     buildBars(state.bars);
     document.querySelectorAll(".sticks").forEach((s) => s.replaceChildren());
@@ -189,21 +189,58 @@
     $("think").hidden = true;
     $("thought").hidden = true;
     $("hint").hidden = kind === "lesson" || choosing;
-    $("choose").hidden = !choosing;
+    $("choose").hidden = kind !== "mystery";
+    $("setup").hidden = kind !== "friend";
     $("takes").hidden = choosing;
     go("match");
     render();
     if (!FX.still) $("figure").animate([{ translate: "0 260px" }, { translate: "0 0" }], { duration: 520, easing: "cubic-bezier(.22,1,.36,1)" });
+    if (kind === "friend") {
+      say("Two customers. How many ice creams tonight?", "happy");
+      resize(0);
+      $("setupStart").focus({ preventScroll: true });
+      return;
+    }
     if (choosing) {
       say(`${state.bars} tonight. Look carefully, then tell me who goes first.`, "think");
       $("choose").firstElementChild.focus({ preventScroll: true });
       return;
     }
-    say(kind === "lesson" ? LESSONS[0].say : kind === "friend" ? "Two customers! Player 1 goes first." : LEVELS[id].start, "happy");
+    say(kind === "lesson" ? LESSONS[0].say : LEVELS[id].start, "happy");
     later(() => { busy = false; render(); if (!isHuman(state.turn)) rivalTurn(); }, isHuman("MAX") ? 500 : 1500);
   }
+  /* Two players choose the freezer size before the round starts. */
+  const FEWEST = 5, MOST = 15;
+  function resize(change) {
+    if (!choosing || mode !== "friend" || paused) return;
+    const n = Math.min(MOST, Math.max(FEWEST, state.bars + change));
+    if (change && n !== state.bars) {
+      state = G.createState(n);
+      save.friendBars = n;
+      store();
+      buildBars(n);
+      // only the new ice cream drops in, the others stay put
+      slots().forEach((s, i) => { if (change < 0 || i < n - 1) s.querySelector(".bar").style.animation = "none"; });
+      Sound.play("pick");
+      render();
+    }
+    $("fewer").setAttribute("aria-disabled", String(n === FEWEST));
+    $("more").setAttribute("aria-disabled", String(n === MOST));
+  }
+  function startFriends() {
+    if (!choosing || mode !== "friend" || paused || covered()) return;
+    choosing = false;
+    busy = false;
+    $("setup").hidden = true;
+    $("takes").hidden = false;
+    $("hint").hidden = false;
+    Sound.play("pick");
+    render();
+    say(`${state.bars} it is. Player 1 goes first.`, "happy");
+    takeButtons[0].focus({ preventScroll: true });
+  }
   function chooseFirst(who) {
-    if (!choosing || paused || covered()) return;
+    if (!choosing || mode !== "mystery" || paused || covered()) return;
     choosing = false;
     human = who === "you" ? "MAX" : "MIN";
     $("choose").hidden = true;
@@ -411,7 +448,7 @@
   function tryTake(take) {
     if (covered() || screen !== "match" || paused) return;
     if (G.isTerminal(state)) return;
-    if (choosing) return refuse("Tell me who goes first, boss.");
+    if (choosing) return refuse(mode === "friend" ? "Choose how many, then press Start." : "Tell me who goes first, boss.");
     if (!myTurn()) return refuse("Wait, not your turn yet.");
     if (!G.isLegal(state, take)) return refuse(`Only ${state.bars} left. You can't take ${take}.`);
     if (mode === "lesson" && take !== LESSONS[lesson].take) return refuse(`Take ${LESSONS[lesson].take} this time, boss.`);
@@ -557,6 +594,9 @@
   $("bars").addEventListener("pointerleave", () => { if (myTurn()) lift(0); });
   $("startToggle").addEventListener("click", (e) => { if (e.target.dataset.v) { first = e.target.dataset.v; Sound.play("pick"); choose(); } });
   $("choose").addEventListener("click", (e) => { if (e.target.dataset.first) chooseFirst(e.target.dataset.first); });
+  $("fewer").addEventListener("click", () => resize(-1));
+  $("more").addEventListener("click", () => resize(1));
+  $("setupStart").addEventListener("click", startFriends);
   $("startMatch").addEventListener("click", () => { Sound.play("pick"); startMatch("solo", chosen, first); });
   $("hint").addEventListener("click", hint);
 
