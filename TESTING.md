@@ -1,0 +1,57 @@
+# Test record
+
+## 1. Automated test results
+
+Automated run on 21 December 2026 with Node.js and Chromium. Manual checks are in section 3.
+
+| # | Starting state | Action | Expected | Observed | Pass? |
+|---|---|---|---|---|---|
+| 1 | Tutorial, told to take 1 | Press 2 | Rejected with a reminder | "Take 1 this time, boss." | Pass |
+| 2 | Tutorial, 7 bars | Click slot 5 | Leaves 4, 3A melts, 3 left | 3A melted, asked to take all three | Pass |
+| 3 | 10 bars, your turn | Click slot 3A (7 bars) | Rejected, still 10 | "That's 7. Three at most.", still 10 | Pass |
+| 4 | 2 bars, your turn | Press 3 | Rejected, still 2 | "Only 2 left. You can't take 3.", still 2 | Pass |
+| 5 | Adik, you start | Best moves | You win, Auntie unlocks | Won, 3 stars, Auntie unlocked | Pass |
+| 6 | Auntie, she starts | Follow every hint | You win with 1 star | Won, 1 star, Uncle unlocked | Pass |
+| 7 | Auntie, she starts | Take 1 every turn | Auntie wins, turning point shown | Auntie won; "with 7 left, you took 1. Taking 2 would have won." | Pass |
+| 8 | Uncle, you start | Best moves | Uncle wins, because 13 is lost for the starter | Uncle won, "No mistakes by you" | Pass |
+| 9 | Uncle, he starts | Best moves | You win | Won, 3 stars | Pass |
+| 10 | Your move just made, 12 left | Pause for 5 seconds, then resume | Nothing moves while paused | Stayed at 12, Uncle moved after resuming | Pass |
+| 11 | Rival about to move | Restart | 10 bars, empty move list | 10 bars, empty move list | Pass |
+| 12 | Stars earned | Reload the page | Stars are kept | All 9 stars kept | Pass |
+| 13 | Search Lab, 3 bars, Alpha-Beta | Quiz to the end | Take 3, score 1, 6 positions | Take 3, score 1, 6 positions visited | Pass |
+| 14 | Search Lab, 6 bars, Depth 2 | Go to the last step | Take 1, an estimate | Take 1, estimate 0.9, 13 positions | Pass |
+| 15 | Windows 360, 768, 1024 and 1920 px wide | Open and play a move | Fits without scrolling | Page matched the window each time | Pass |
+| 16 | Extracted ZIP folder | Open `index.html`, play tests 1 to 14 | Playable, no errors | All passed, no errors | Pass |
+| 17 | Local server, `/repo/` subfolder | Play tests 1 to 14 | Playable, no errors | All passed, no errors | Pass |
+
+`node tests/engine.test.js`: 15 of 15 tests passed.
+
+## 2. Minimax and Alpha-Beta comparison
+
+Same positions, full depth and move order (3, 2, 1), with MAX to move.
+
+| Bars | Score (both) | Move (both) | Minimax nodes | Alpha-Beta nodes |
+|---|---|---|---|---|
+| 3 | 1 | 3 | 8 | 6 |
+| 5 | 0 | 3 | 21 | 9 |
+| 7 | 1 | 2 | 68 | 23 |
+| 8 | 1 | 3 | 128 | 24 |
+| 10 | 1 | 1 | 432 | 65 |
+| 13 | 0 | 3 | 2693 | 162 |
+
+From 13 bars, Alpha-Beta visits about 94% fewer nodes and picks the same move.
+With the order reversed (1, 2, 3), Alpha-Beta visits 231 nodes from 10 bars and the score is still 1.
+Run the test command to reproduce the table.
+
+## 3. Manual checks
+
+For the last two rows: open the link or extract the ZIP, press **Play**, finish a round against Adik,
+check that restart works, then write down what happened.
+
+| Check | Tester | Planned date | Date done | Actual result |
+|---|---|---|---|---|
+| Paper round: one legal move, one illegal move, one ending | All members, led by Rami | Tue 22 Dec 2026 | | |
+| ZIP exchange: finish one round, note one issue | Goh Yi Qi and Wong Xin Yu | Wed 23 Dec 2026 | | |
+| ZIP exchange: finish one round, note one issue | Rami and Qian Wenjun | Wed 23 Dec 2026 | | |
+| Pages URL opened in a private window, one round finished | Qian Wenjun | Thu 24 Dec 2026 | | |
+| Code > Download ZIP extracted, one round finished | Wong Xin Yu | Sat 26 Dec 2026 | | |

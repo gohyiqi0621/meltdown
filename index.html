@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d2027">
+<title>Meltdown</title>
+<link rel="icon" href="assets/bar-pandan.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div class="backdrop" id="backdrop"><img id="bgTitle" src="assets/title.webp" alt=""><img id="bgStall" src="assets/stall.webp" alt=""></div>
+
+  <!-- Title -->
+  <section class="screen" id="title" hidden>
+    <h1 aria-label="Meltdown">
+      <svg viewBox="0 0 760 190" aria-hidden="true">
+        <g class="drips" stroke="#3b2416" stroke-width="7">
+          <path fill="#f3dc82" d="M176 118v34c0 14 20 14 20 0v-34z"/><path fill="#7fb653" d="M297 118v50c0 15 22 15 22 0v-50z"/>
+          <path fill="#ea8a9d" d="M452 118v28c0 13 19 13 19 0v-28z"/><path fill="#a58bc0" d="M690 118v42c0 14 21 14 21 0v-42z"/>
+        </g>
+        <text x="380" y="126" text-anchor="middle" textLength="730" lengthAdjust="spacingAndGlyphs"><tspan fill="#a9474c">M</tspan><tspan fill="#f3dc82">E</tspan><tspan fill="#f0a33a">L</tspan><tspan fill="#7fb653">T</tspan><tspan fill="#f7ecd2">D</tspan><tspan fill="#ea8a9d">O</tspan><tspan fill="#f0a33a">W</tspan><tspan fill="#a58bc0">N</tspan></text>
+      </svg>
+    </h1>
+    <nav class="menu" aria-label="Main menu">
+      <button type="button" data-go="play">Play</button>
+      <button type="button" data-go="tutorial">How to play</button>
+      <button type="button" data-go="friend">Two players</button>
+      <button type="button" data-go="lab">Search Lab</button>
+      <button type="button" data-go="settings">Settings</button>
+    </nav>
+  </section>
+
+  <!-- Choose opponent -->
+  <section class="screen" id="select" hidden>
+    <h2>Who's at the freezer tonight?</h2>
+    <div class="lineup" id="lineup"></div>
+    <div class="chosen">
+      <div class="about"><h3 id="chosenName"></h3><p id="chosenText"></p></div>
+      <fieldset class="starts"><legend>Who starts?</legend><div class="toggle" id="startToggle">
+        <button type="button" data-v="you">You</button><button type="button" data-v="them">Them</button></div></fieldset>
+      <button type="button" class="plate big" id="startMatch">Start</button>
+    </div>
+    <button type="button" class="plate dark corner" data-go="title">Back</button>
+  </section>
+
+  <!-- Match -->
+  <section class="screen" id="match" hidden>
+    <div class="shake" id="shake">
+      <img class="figure" id="figure" alt="">
+      <div class="freezer" id="freezer">
+        <img src="assets/freezer.webp" alt="">
+        <div class="bars" id="bars" aria-hidden="true"></div>
+        <div class="panel">
+          <p class="count"><strong id="count"></strong><span>left</span></p>
+          <div class="takes" role="group" aria-label="Take ice creams">
+            <button type="button" class="plate" data-take="1">Take 1</button>
+            <button type="button" class="plate" data-take="2">Take 2</button>
+            <button type="button" class="plate" data-take="3">Take 3</button>
+          </div>
+        </div>
+      </div>
+      <div class="side left" id="sideLeft"><strong></strong><em></em><div class="sticks"></div></div>
+      <div class="side right" id="sideRight"><strong></strong><em></em><div class="sticks"></div></div>
+    </div>
+    <p class="speech" id="speech" role="status" aria-live="polite"></p>
+    <div class="hud">
+      <button type="button" class="plate dark" id="pauseBtn">Pause</button>
+      <button type="button" class="plate dark" id="hint">Hint</button>
+    </div>
+    <div class="think" id="think" hidden><p></p><button type="button" class="plate dark" id="inspect">Show me how</button></div>
+  </section>
+
+  <!-- Search Lab -->
+  <section class="screen" id="lab" hidden>
+    <div class="paper">
+      <div class="labtop">
+        <h2>Search Lab</h2>
+        <div class="toggle" id="labTabs"><button type="button" data-v="steps">Step through</button><button type="button" data-v="effort">Compare effort</button></div>
+        <button type="button" class="plate dark" id="labBack">Back</button>
+      </div>
+      <div class="labsteps" id="tabSteps">
+        <div class="controls">
+          <fieldset><legend>Bars left</legend><div class="toggle" id="treeBars"><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button></div></fieldset>
+          <fieldset><legend>Method</legend><div class="toggle" id="treeAlgo"><button type="button" data-v="mm">Minimax</button><button type="button" data-v="ab">Alpha-Beta</button><button type="button" data-v="dl">Depth 2</button></div></fieldset>
+          <label class="check"><input type="checkbox" id="quiz"> Quiz me</label>
+        </div>
+        <div class="tree" id="tree" tabindex="0" role="region" aria-label="Search tree"></div>
+        <aside>
+          <dl class="bounds"><div><dt>α, best for MAX</dt><dd id="alpha"></dd></div><div><dt>β, best for MIN</dt><dd id="beta"></dd></div><div><dt>Visited</dt><dd id="visited"></dd></div></dl>
+          <p id="explain" aria-live="polite"></p>
+          <div id="question" hidden></div>
+          <div class="player"><button type="button" class="plate dark" id="back">Back</button><button type="button" class="plate" id="next">Next step</button><button type="button" class="plate dark" id="auto">Play</button></div>
+          <input type="range" id="scrub" min="0" value="0" aria-label="Step in the search">
+          <p class="legend"><span><i class="k max"></i>MAX to move</span><span><i class="k min"></i>MIN to move</span><span><i class="k cut"></i>Cut, never visited</span></p>
+        </aside>
+      </div>
+      <div class="labeffort" id="tabEffort" hidden>
+        <div class="effortnote"><p>Both methods always agree on the score. Alpha-Beta just checks fewer positions to find it, and the order it tries moves changes how many.</p>
+          <fieldset><legend>Try moves in this order</legend><div class="toggle" id="order"><button type="button" data-v="321">3, 2, 1</button><button type="button" data-v="123">1, 2, 3</button></div></fieldset>
+          <p class="legend"><span><i class="k bar-ab"></i>Alpha-Beta</span><span><i class="k bar-mm"></i>Extra that Minimax checks</span></p></div>
+        <table id="effort"><thead><tr><th scope="col">Bars</th><th scope="col">Positions checked</th><th scope="col">Minimax</th><th scope="col">Alpha-Beta</th><th scope="col">Score</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Overlays -->
+  <section class="overlay" id="result" hidden>
+    <div class="stick"><span id="resultTitle"></span></div>
+    <div class="stars" id="stars" role="img"></div>
+    <p id="resultText"></p>
+    <ol id="log" aria-label="Moves this round"></ol>
+    <div class="row"><button type="button" class="plate" id="resultNext"></button><button type="button" class="plate dark" id="resultRetry">Play again</button><button type="button" class="plate dark" id="resultLeave">Leave</button></div>
+  </section>
+  <section class="overlay" id="pause" hidden aria-label="Paused">
+    <h2>Paused</h2>
+    <nav class="menu"><button type="button" id="resume">Resume</button><button type="button" id="restart">Restart round</button><button type="button" id="pauseSettings">Settings</button><button type="button" id="leave">Leave the stall</button></nav>
+  </section>
+  <section class="overlay" id="settings" hidden aria-label="Settings">
+    <h2>Settings</h2>
+    <div class="options">
+      <label><span>Music</span><input type="range" id="music" min="0" max="10"></label>
+      <label><span>Sound effects</span><input type="range" id="sfx" min="0" max="10"></label>
+      <label><span>Unlock every opponent</span><input type="checkbox" id="unlock"></label>
+      <div class="row"><button type="button" class="plate dark" id="fullscreen">Full screen</button><button type="button" class="plate dark" id="reset">Clear my stars</button></div>
+      <p class="keys">Keys: 1, 2 and 3 take ice creams. H gives a hint, R restarts and Esc pauses. Arrow keys move through menus.</p>
+    </div>
+    <button type="button" class="plate" id="settingsClose">Done</button>
+  </section>
+  <canvas id="fx" aria-hidden="true"></canvas>
+</div>
+<script src="engine.js"></script>
+<script src="audio.js"></script>
+<script src="fx.js"></script>
+<script src="notebook.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
