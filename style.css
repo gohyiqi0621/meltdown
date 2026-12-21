@@ -168,7 +168,8 @@ legend { font-size: .85em; color: var(--soft); margin-bottom: 4px; }
 .board .toggle button:focus-visible { outline-color: var(--yellow); }
 .labsteps { flex: 1; min-height: 0; display: grid; grid-template: auto 1fr / minmax(0, 1fr) 410px; gap: 12px 26px; }
 .controls { grid-column: 1; display: flex; gap: 28px; align-items: flex-end; } .board :is(legend, dt, th) { font-size: 19px; color: #c5d8cc; font-weight: 400; }
-.controls .toggle button { min-height: 50px; padding: 4px 18px; } .check { display: flex; align-items: center; gap: 10px; font-weight: 600; min-height: 58px; white-space: nowrap; } .check:has(:disabled) { opacity: .45; }
+.controls .toggle button { min-height: 50px; padding: 4px 18px; } .board .toggle button { white-space: nowrap; }
+.narrow .controls { gap: 16px; } .narrow .controls .toggle button { padding-inline: 12px; } .check { display: flex; align-items: center; gap: 10px; font-weight: 600; min-height: 58px; white-space: nowrap; } .check:has(:disabled) { opacity: .45; }
 .tree { grid-column: 1; min-height: 0; overflow: hidden; display: flex; } .tree svg { margin: auto; flex-shrink: 0; }
 .tree text { font: 600 16px Playpen, "Trebuchet MS", sans-serif; text-anchor: middle; fill: var(--chalk); } .tree .take, .tree .left { font-size: 14px; fill: #d5e4da; paint-order: stroke; stroke: #27503f; stroke-width: 6px; }
 .rough { filter: url(#chalk); } .edge, .shape { stroke: var(--chalk); stroke-width: 2.4; } .shape { fill: #27503f; }
