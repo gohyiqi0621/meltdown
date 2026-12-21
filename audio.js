@@ -1,6 +1,7 @@
 /* Meltdown sound. Everything is generated here, so there are no audio files. */
 (function () {
   "use strict";
+  let raining = false, rainBus = null;
   let ctx = null, musicBus, sfxBus, timer = null, step = 0, nextAt = 0;
   const level = { music: 5, sfx: 7 };
 
@@ -9,6 +10,7 @@
     ctx = new AudioContext();
     musicBus = ctx.createGain(); sfxBus = ctx.createGain();
     musicBus.connect(ctx.destination); sfxBus.connect(ctx.destination);
+    makeRain();
     apply();
     nextAt = ctx.currentTime + 0.2;
     timer = setInterval(schedule, 120);
@@ -17,6 +19,19 @@
     if (!ctx) return;
     musicBus.gain.value = level.music * 0.022;
     sfxBus.gain.value = level.sfx * 0.05;
+    rainBus.gain.setTargetAtTime(raining ? level.sfx * 0.006 : 0, ctx.currentTime, 0.6);
+  }
+
+  // Rain on a canvas roof: looped noise with the harsh top taken off
+  function makeRain() {
+    const noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+    const source = ctx.createBufferSource(), soft = ctx.createBiquadFilter();
+    source.buffer = noise; source.loop = true;
+    soft.type = "lowpass"; soft.frequency.value = 1400;
+    rainBus = ctx.createGain(); rainBus.gain.value = 0;
+    source.connect(soft).connect(rainBus).connect(ctx.destination);
+    source.start();
   }
 
   function note(bus, freq, at, length, type = "triangle", gain = 1, slideTo = 0) {
@@ -61,6 +76,7 @@
     no: (t) => { note(sfxBus, 190, t, 0.12, "square", 0.3); note(sfxBus, 150, t + 0.12, 0.16, "square", 0.3); },
     win: (t) => [523, 659, 784, 1047].forEach((f, i) => note(sfxBus, f, t + i * 0.13, 0.5, "triangle", 0.9)),
     lose: (t) => [392, 349, 311, 262].forEach((f, i) => note(sfxBus, f, t + i * 0.2, 0.5, "triangle", 0.8)),
+    snap: (t) => { note(sfxBus, 900, t, 0.05, "square", 0.25, 300); },
     star: (t) => { note(sfxBus, 1047, t, 0.3, "sine", 0.7); note(sfxBus, 1568, t + 0.06, 0.3, "sine", 0.5); },
   };
 
@@ -69,6 +85,7 @@
 
   window.Sound = {
     play(name) { if (ctx && level.sfx) effects[name](ctx.currentTime + 0.01); },
+    rain(on) { raining = on; apply(); },
     set(kind, value) { level[kind] = value; apply(); },
   };
 })();

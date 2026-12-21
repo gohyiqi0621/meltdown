@@ -39,8 +39,8 @@ test("paper trace: 3 bars gives take 3, score 1, 8 vs 6 nodes, one prune", () =>
   const cut = ab.tree.children[2];
   assert.deepEqual([cut.bars, cut.alpha, cut.beta, cut.pruned], [2, 1, 0, [1]]);
 });
-test("Alpha-Beta matches Minimax for 1 to 13 bars, both turns", () => {
-  for (let n = 1; n <= 13; n += 1) for (const t of ["MAX", "MIN"]) {
+test("Alpha-Beta matches Minimax for 1 to 15 bars, both turns", () => {
+  for (let n = 1; n <= 15; n += 1) for (const t of ["MAX", "MIN"]) {
     const s = G.createState(n, t), mm = G.minimax(s), ab = G.alphaBeta(s);
     assert.deepEqual([ab.move, ab.score], [mm.move, mm.score]);
     assert.ok(ab.visited <= mm.visited);
@@ -98,6 +98,12 @@ test("with 13 bars the second player wins against every line of play", () => {
     const moves = s.turn === "MIN" ? [G.alphaBeta(s).move] : G.legalMoves(s);
     moves.forEach((m) => play(G.applyMove(s, m)));
   })(G.createState(13));
+});
+
+test("Mystery Freezer: only 9 and 13 are lost for the starter from 8 to 15", () => {
+  const lost = [];
+  for (let n = 8; n <= 15; n += 1) if (G.alphaBeta(G.createState(n)).score === 0) lost.push(n);
+  assert.deepEqual(lost, [9, 13]);
 });
 
 console.log("\n" + passed + " passed\n\nNodes visited, same move order, full depth, MAX to move");

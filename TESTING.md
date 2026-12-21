@@ -20,11 +20,14 @@ Automated run on 21 December 2026 with Node.js and Chromium. Manual checks are i
 | 12 | Stars earned | Reload the page | Stars are kept | All 9 stars kept | Pass |
 | 13 | Search Lab, 3 bars, Alpha-Beta | Quiz to the end | Take 3, score 1, 6 positions | Take 3, score 1, 6 positions visited | Pass |
 | 14 | Search Lab, 6 bars, Depth 2 | Go to the last step | Take 1, an estimate | Take 1, estimate 0.9, 13 positions | Pass |
-| 15 | Windows 360, 768, 1024 and 1920 px wide | Open and play a move | Fits without scrolling | Page matched the window each time | Pass |
-| 16 | Extracted ZIP folder | Open `index.html`, play tests 1 to 14 | Playable, no errors | All passed, no errors | Pass |
-| 17 | Local server, `/repo/` subfolder | Play tests 1 to 14 | Playable, no errors | All passed, no errors | Pass |
+| 15 | Mystery Freezer, 6 rounds in a row | Choose the right starter, best moves | Win every round, streak grows | Won all 6, streak 6 | Pass |
+| 16 | Uncle beaten | Take the key | Ending, team credits, then Mystery Freezer | All shown, Mystery Freezer opened | Pass |
+| 17 | Rival thinking, bubble open | Pause for 4 seconds, then resume | No move while paused | Bars unchanged, moved after resuming | Pass |
+| 18 | Windows 360, 768, 1024 and 1920 px wide | Open and play a move | Fits without scrolling | Page matched the window each time | Pass |
+| 19 | Extracted ZIP folder | Open `index.html`, play tests 1 to 17 | Playable, no errors | All passed, no errors | Pass |
+| 20 | Local server, `/repo/` subfolder | Play tests 1 to 17 | Playable, no errors | All passed, no errors | Pass |
 
-`node tests/engine.test.js`: 15 of 15 tests passed.
+`node tests/engine.test.js`: 16 of 16 tests passed.
 
 ## 2. Minimax and Alpha-Beta comparison
 

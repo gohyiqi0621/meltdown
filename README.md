@@ -39,8 +39,12 @@ Run the engine tests (needs Node.js): `node tests/engine.test.js`
 | Auntie | 10 | Minimax limited to 2 moves ahead, then an estimate |
 | Uncle | 13 | Alpha-Beta to the end of the game, so he never makes a mistake |
 
-Beating one opponent unlocks the next. For a demo, **Settings > Unlock every opponent** opens all three.
+A thought bubble shows the first two moves of the search each opponent is really running, and cut branches
+snap off. Beating one opponent unlocks the next. For a demo, **Settings > Unlock every opponent** opens all three.
 Stars: one for a win, two for a win without hints, three if you also never gave away a winning position.
+
+**Mystery Freezer** opens after you beat Uncle. It starts with 8 to 15 bars and you decide who goes first.
+The starter loses with 9 or 13 and wins with every other size. **Lucky sticks** collects the message found after each win.
 
 ## How the search works
 
@@ -71,7 +75,7 @@ and the order moves are tried. From 10 bars, trying 3, 2, 1 visits 65 positions 
 with the same score.
 
 **Search Lab** replays all three methods step by step with α, β and the cut branches, has a quiz mode,
-and compares the effort of Minimax and Alpha-Beta.
+lets you click any position to jump to it, and compares the effort of Minimax and Alpha-Beta.
 
 ## Worked trace: 3 bars, MAX to move
 
@@ -115,7 +119,7 @@ Minimax visits 8 nodes and Alpha-Beta visits 6. In the game, open **Search Lab**
 | `fx.js`, `audio.js` | Mist, lights and bursts; generated music and sounds |
 | `index.html`, `style.css` | Page and styling |
 | `assets/` | Pictures the game uses |
-| `fonts/` | Bungee and Barlow, SIL Open Font License |
+| `fonts/` | Bungee, Barlow and Playpen Sans, SIL Open Font License |
 | `tests/engine.test.js` | Automated engine tests |
 | `TESTING.md` | Test results, node comparison and release checks |
 
@@ -128,4 +132,4 @@ Minimax visits 8 nodes and Alpha-Beta visits 6. In the game, open **Search Lab**
 | Goh Yi Qi | GUI developer | Screens, art, animation and Search Lab | TODO |
 | Qian Wenjun | Tester and release lead | Test record, ZIP exchange, live site and download checks | TODO |
 
-Pictures generated with Nano Banana. Fonts: Bungee and Barlow (SIL Open Font License).
+Pictures generated with Nano Banana. Fonts: Bungee, Barlow and Playpen Sans (SIL Open Font License).

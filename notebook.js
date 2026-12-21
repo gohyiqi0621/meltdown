@@ -51,8 +51,9 @@
     const now = steps[at], last = at === steps.length - 1;
     const isCut = (id) => cut.some((c) => id === c || id.startsWith(c + "-"));
 
-    let edges = "", shapes = "";
+    let edges = "", shapes = "", labels = "";
     for (const n of nodes) {
+      const fresh = n.id === key(now.path) && ["enter", "leaf", "cutoff"].includes(now.type) ? " fresh" : "";
       const status = isCut(n.id) ? "cut" : seen.has(n.id) ? "" : "wait";
       const best = last && now.move && n.id === String(now.move) ? " best" : "";
       if (n.parent) {
@@ -61,25 +62,29 @@
         const len = Math.hypot(n.x - p.x, n.y - p.y), ux = (n.x - p.x) / len, uy = (n.y - p.y) / len;
         const cx = p.x + ux * 26, cy = p.y + uy * 26;
         const melt = p.bars - n.take === G.UNSTABLE;
-        edges += `<g class="${status}${best}"><line class="edge" x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${n.y}"/>` +
-          (cut.includes(n.id) ? `<line class="snip" x1="${cx - uy * 7}" y1="${cy + ux * 7}" x2="${cx + uy * 7}" y2="${cy - ux * 7}"/>` : "") +
-          `<text class="take" x="${mx}" y="${my + 5}">${n.take}${melt ? " melt" : ""}</text></g>`;
+        edges += `<g class="${status}${best}${fresh}"><line class="edge" pathLength="1" x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${n.y}"/>` +
+          (cut.includes(n.id) ? `<line class="snip" x1="${cx - uy * 7}" y1="${cy + ux * 7}" x2="${cx + uy * 7}" y2="${cy - ux * 7}"/>` : "") + "</g>";
+        labels += `<g class="${status}"><text class="take" x="${mx}" y="${my + 5}">${n.take}${melt ? " melt" : ""}</text></g>`;
       }
       const value = seen.get(n.id);
       const shape = n.turn === "MAX"
         ? `<rect class="shape" x="${n.x - 15}" y="${n.y - 15}" width="30" height="30"/>`
         : `<circle class="shape" cx="${n.x}" cy="${n.y}" r="16"/>`;
-      shapes += `<g class="${n.turn} ${n.bars ? "" : "leaf"} ${status} ${n.id === key(now.path) ? "here" : ""}">${shape}` +
-        `<text x="${n.x}" y="${n.y + 5}">${value ?? (status ? "" : "?")}</text>` +
-        (n.bars ? `<text class="left" x="${n.x + 27}" y="${n.y + 5}">${n.bars}</text>` : "") + "</g>";
+      shapes += `<g data-id="${n.id}" class="${fresh} ${n.turn} ${n.bars ? "" : "leaf"} ${status} ${n.id === key(now.path) ? "here" : ""}">${shape}` +
+        `<text x="${n.x}" y="${n.y + 5}">${value ?? (status ? "" : "?")}</text></g>`;
+      if (n.bars) labels += `<g class="${status}"><text class="left" x="${n.x + 28}" y="${n.y + 5}">${n.bars}</text></g>`;
     }
     const w = Math.max(...nodes.map((n) => n.x)) + 44, h = Math.max(...nodes.map((n) => n.y)) + 34;
     const box = $("tree"), phone = Boolean(box.closest(".tall"));
     const fits = Math.min(1.7, (box.clientWidth - 24) / w, (box.clientHeight - 24) / h);
     const zoom = phone ? Math.max(1.5, fits) : Math.max(0.1, fits); // phones scroll instead of shrinking the text
-    box.innerHTML = `<svg width="${w * zoom}" height="${h * zoom}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${edges}${shapes}</svg>`;
+    box.innerHTML = `<svg width="${w * zoom}" height="${h * zoom}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><filter id="chalk" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter><g class="rough">${edges}${shapes}</g>${labels}</svg>`;
 
     if (phone) { const here = nodes.find((n) => n.id === key(now.path)); box.scrollTo(here.x * zoom - box.clientWidth / 2, here.y * zoom - box.clientHeight / 2); }
+
+    // Uncle explains his own searches, Auntie explains the depth limit.
+    const pose = !asking && (now.type === "prune" || last) ? "happy" : "think";
+    $("teacher").src = `assets/${algo === "dl" ? "auntie" : "uncle"}-${pose}.webp`;
 
     $("alpha").textContent = algo === "ab" ? show(now.alpha) : "–";
     $("beta").textContent = algo === "ab" ? show(now.beta) : "–";
@@ -209,6 +214,13 @@
   $("next").addEventListener("click", () => { stop(); next(); });
   $("back").addEventListener("click", () => { stop(); at -= 1; draw(); });
   $("auto").addEventListener("click", toggleAuto);
+  // Click any position on the board to jump to the moment it was visited.
+  $("tree").addEventListener("click", (e) => {
+    const node = e.target.closest("[data-id]");
+    if (!node || $("quiz").checked) return;
+    const found = steps.findIndex((s) => key(s.path) === node.dataset.id);
+    if (found >= 0) { stop(); note = ""; at = found; draw(); }
+  });
   $("scrub").addEventListener("input", (e) => { stop(); at = Number(e.target.value); draw(); });
 
   function tab(name) {

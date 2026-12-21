@@ -10,7 +10,7 @@
 </head>
 <body>
 <div id="stage">
-  <div class="backdrop" id="backdrop"><img id="bgTitle" src="assets/title.webp" alt=""><img id="bgStall" src="assets/stall.webp" alt=""></div>
+  <div class="backdrop" id="backdrop"><img id="bgTitle" src="assets/title.webp" alt=""><img id="bgEnding" src="assets/ending.webp" alt=""><img id="bgStall" src="assets/stall.webp" alt=""><div class="mood"></div></div>
 
   <!-- Title -->
   <section class="screen" id="title" hidden>
@@ -25,9 +25,11 @@
     </h1>
     <nav class="menu" aria-label="Main menu">
       <button type="button" data-go="play">Play</button>
+      <button type="button" data-go="mystery" id="mysteryItem" hidden>Mystery Freezer</button>
       <button type="button" data-go="tutorial">How to play</button>
       <button type="button" data-go="friend">Two players</button>
       <button type="button" data-go="lab">Search Lab</button>
+      <button type="button" data-go="sticks">Lucky sticks</button>
       <button type="button" data-go="settings">Settings</button>
     </nav>
   </section>
@@ -54,7 +56,11 @@
         <div class="bars" id="bars" aria-hidden="true"></div>
         <div class="panel">
           <p class="count"><strong id="count"></strong><span>left</span></p>
-          <div class="takes" role="group" aria-label="Take ice creams">
+          <div class="choose" id="choose" role="group" aria-label="Who goes first" hidden>
+            <button type="button" class="plate" data-first="you">I go first</button>
+            <button type="button" class="plate" data-first="them">Uncle goes first</button>
+          </div>
+          <div class="takes" id="takes" role="group" aria-label="Take ice creams">
             <button type="button" class="plate" data-take="1">Take 1</button>
             <button type="button" class="plate" data-take="2">Take 2</button>
             <button type="button" class="plate" data-take="3">Take 3</button>
@@ -64,6 +70,7 @@
       <div class="side left" id="sideLeft"><strong></strong><em></em><div class="sticks"></div></div>
       <div class="side right" id="sideRight"><strong></strong><em></em><div class="sticks"></div></div>
     </div>
+    <div class="thought" id="thought" aria-hidden="true" hidden></div>
     <p class="speech" id="speech" role="status" aria-live="polite"></p>
     <div class="hud">
       <button type="button" class="plate dark" id="pauseBtn">Pause</button>
@@ -74,7 +81,7 @@
 
   <!-- Search Lab -->
   <section class="screen" id="lab" hidden>
-    <div class="paper">
+    <div class="board">
       <div class="labtop">
         <h2>Search Lab</h2>
         <div class="toggle" id="labTabs"><button type="button" data-v="steps">Step through</button><button type="button" data-v="effort">Compare effort</button></div>
@@ -91,6 +98,7 @@
           <dl class="bounds"><div><dt>α, best for MAX</dt><dd id="alpha"></dd></div><div><dt>β, best for MIN</dt><dd id="beta"></dd></div><div><dt>Visited</dt><dd id="visited"></dd></div></dl>
           <p id="explain" aria-live="polite"></p>
           <div id="question" hidden></div>
+          <img id="teacher" src="assets/uncle-think.webp" alt="">
           <div class="player"><button type="button" class="plate dark" id="back">Back</button><button type="button" class="plate" id="next">Next step</button><button type="button" class="plate dark" id="auto">Play</button></div>
           <input type="range" id="scrub" min="0" value="0" aria-label="Step in the search">
           <p class="legend"><span><i class="k max"></i>MAX to move</span><span><i class="k min"></i>MIN to move</span><span><i class="k cut"></i>Cut, never visited</span></p>
@@ -105,11 +113,34 @@
     </div>
   </section>
 
+  <!-- Lucky sticks -->
+  <section class="screen" id="sticks" hidden>
+    <button type="button" class="plate dark corner" data-go="title">Back</button>
+    <h2>Lucky sticks</h2>
+    <p id="stickCount"></p>
+    <ol id="stickList"></ol>
+  </section>
+
+  <!-- Ending -->
+  <section class="screen" id="ending" hidden>
+    <div class="tale">
+      <p id="taleText" aria-live="polite"></p>
+      <dl id="credits" hidden>
+        <div><dt>Rules</dt><dd>Rami Abbas Mothamedahmed Dadlelmula</dd></div>
+        <div><dt>Search</dt><dd>Wong Xin Yu</dd></div>
+        <div><dt>Game screens</dt><dd>Goh Yi Qi</dd></div>
+        <div><dt>Testing and release</dt><dd>Qian Wenjun</dd></div>
+      </dl>
+      <div class="row"><button type="button" class="plate" id="taleNext">Next</button><button type="button" class="plate dark" data-go="title" id="taleLeave" hidden>Title screen</button></div>
+    </div>
+  </section>
+
   <!-- Overlays -->
   <section class="overlay" id="result" hidden>
     <div class="stick"><span id="resultTitle"></span></div>
     <div class="stars" id="stars" role="img"></div>
     <p id="resultText"></p>
+    <p class="lucky" id="lucky" hidden></p>
     <ol id="log" aria-label="Moves this round"></ol>
     <div class="row"><button type="button" class="plate" id="resultNext"></button><button type="button" class="plate dark" id="resultRetry">Play again</button><button type="button" class="plate dark" id="resultLeave">Leave</button></div>
   </section>
@@ -123,7 +154,7 @@
       <label><span>Music</span><input type="range" id="music" min="0" max="10"></label>
       <label><span>Sound effects</span><input type="range" id="sfx" min="0" max="10"></label>
       <label><span>Unlock every opponent</span><input type="checkbox" id="unlock"></label>
-      <div class="row"><button type="button" class="plate dark" id="fullscreen">Full screen</button><button type="button" class="plate dark" id="reset">Clear my stars</button></div>
+      <div class="row"><button type="button" class="plate dark" id="fullscreen">Full screen</button><button type="button" class="plate dark" id="reset">Clear my progress</button></div>
       <p class="keys">Keys: 1, 2 and 3 take ice creams. H gives a hint, R restarts and Esc pauses. Arrow keys move through menus.</p>
     </div>
     <button type="button" class="plate" id="settingsClose">Done</button>
