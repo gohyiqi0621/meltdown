@@ -21,19 +21,22 @@
 
     nodes = [];
     let column = 0;
+    const layoutTree = algo === "dl" ? G.depthLimited(start, DEPTH).tree : G.minimax(start).tree;
+    const stepX = algo === "dl" ? 68 : 56;
     (function place(n, parent) {
       const node = { ...n, id: key(n.path), parent, y: 34 + n.path.length * 84 };
       nodes.push(node);
       const kids = n.children.map((c) => place(c, node));
-      node.x = kids.length ? (kids[0].x + kids[kids.length - 1].x) / 2 : 34 + column++ * 54;
+      node.x = kids.length ? (kids[0].x + kids[kids.length - 1].x) / 2 : 34 + column++ * stepX;
       return node;
-    })(G.minimax(start).tree, null);
+    })(layoutTree, null);
 
     stop();
     at = 0; asking = false; note = ""; right = asked = 0;
     $("scrub").max = steps.length - 1;
     press("treeBars", String(start.bars));
     press("treeAlgo", algo);
+    $("legendCut").hidden = algo !== "dl";
     if (algo === "dl") $("quiz").checked = false;
     $("quiz").disabled = algo === "dl";
     draw();
@@ -64,21 +67,28 @@
         const melt = p.bars - n.take === G.UNSTABLE;
         edges += `<g class="${status}${best}${fresh}"><line class="edge" pathLength="1" x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${n.y}"/>` +
           (cut.includes(n.id) ? `<line class="snip" x1="${cx - uy * 7}" y1="${cy + ux * 7}" x2="${cx + uy * 7}" y2="${cy - ux * 7}"/>` : "") + "</g>";
-        labels += `<g class="${status}"><text class="take" x="${mx}" y="${my + 5}">${n.take}${melt ? " melt" : ""}</text></g>`;
+        labels += `<g class="${status}"><text class="take" x="${mx}" y="${my + 4}">${n.take}${melt ? `<tspan class="melt-tag" x="${mx}" dy="12">melt</tspan>` : ""}</text></g>`;
       }
       const value = seen.get(n.id);
       const shape = n.turn === "MAX"
         ? `<rect class="shape" x="${n.x - 15}" y="${n.y - 15}" width="30" height="30"/>`
         : `<circle class="shape" cx="${n.x}" cy="${n.y}" r="16"/>`;
-      shapes += `<g data-id="${n.id}" class="${fresh} ${n.turn} ${n.bars ? "" : "leaf"} ${status} ${n.id === key(now.path) ? "here" : ""}">${shape}` +
+      const cutCls = n.cutoff ? " cutoff" : "";
+      const kb = !$("quiz").checked && status === ""
+        ? ` tabindex="0" role="button" aria-label="${barsText(n.bars)}, ${n.turn} to move${value !== undefined ? `, value ${value}` : ""}"`
+        : "";
+      shapes += `<g data-id="${n.id}"${kb} class="${fresh} ${n.turn} ${n.bars ? "" : "leaf"}${cutCls} ${status} ${n.id === key(now.path) ? "here" : ""}">${shape}` +
         `<text x="${n.x}" y="${n.y + 5}">${value ?? (status ? "" : "?")}</text></g>`;
       if (n.bars) labels += `<g class="${status}"><text class="left" x="${n.x + 28}" y="${n.y + 5}">${n.bars}</text></g>`;
     }
-    const w = Math.max(...nodes.map((n) => n.x)) + 44, h = Math.max(...nodes.map((n) => n.y)) + 34;
+    const hasCutoff = algo === "dl" && nodes.some((n) => n.cutoff);
+    const w = Math.max(hasCutoff ? 260 : 0, ...nodes.map((n) => n.x)) + 44, h = Math.max(...nodes.map((n) => n.y)) + (hasCutoff ? 58 : 34);
+    const cutY = 34 + DEPTH * 84 + 26;
+    const cutGuide = hasCutoff ? `<line class="cutoff-line" x1="12" y1="${cutY}" x2="${w - 12}" y2="${cutY}"/><text class="cutoff-tag" x="${w / 2}" y="${cutY + 18}">Depth ${DEPTH} limit — stop &amp; estimate</text>` : "";
     const box = $("tree"), phone = Boolean(box.closest(".tall"));
     const fits = Math.min(1.7, (box.clientWidth - 24) / w, (box.clientHeight - 24) / h);
-    const zoom = phone ? Math.max(1.5, fits) : Math.max(0.1, fits); // phones scroll instead of shrinking the text
-    box.innerHTML = `<svg width="${w * zoom}" height="${h * zoom}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><filter id="chalk" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter><g class="rough">${edges}${shapes}</g>${labels}</svg>`;
+    const zoom = phone ? Math.max(1.5, fits) : Math.max(0.72, fits); // scroll rather than shrinking text unreadable
+    box.innerHTML = `<svg width="${w * zoom}" height="${h * zoom}" viewBox="0 0 ${w} ${h}" role="group" aria-label="Search tree diagram"><filter id="chalk" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter><g class="rough">${edges}${shapes}</g>${cutGuide}${labels}</svg>`;
 
     if (phone) { const here = nodes.find((n) => n.id === key(now.path)); box.scrollTo(here.x * zoom - box.clientWidth / 2, here.y * zoom - box.clientHeight / 2); }
 
@@ -195,8 +205,8 @@
       const [bars, chart, a, b, score] = row.cells;
       bars.textContent = n; a.textContent = mm.visited; b.textContent = ab.visited; score.textContent = ab.score;
       const [back, front] = chart.querySelectorAll("i");
-      back.style.transform = `scaleX(${mm.visited / most})`;
-      front.style.transform = `scaleX(${ab.visited / most})`;
+      back.style.setProperty("--w", `${(mm.visited / most) * 100}%`);
+      front.style.setProperty("--w", `${(ab.visited / most) * 100}%`);
     });
   }
 
@@ -212,14 +222,18 @@
   group("order", effort);
   $("quiz").addEventListener("change", build);
   $("next").addEventListener("click", () => { stop(); next(); });
-  $("back").addEventListener("click", () => { stop(); at -= 1; draw(); });
+  $("back").addEventListener("click", () => { stop(); at = Math.max(0, at - 1); draw(); });
   $("auto").addEventListener("click", toggleAuto);
-  // Click any position on the board to jump to the moment it was visited.
-  $("tree").addEventListener("click", (e) => {
-    const node = e.target.closest("[data-id]");
+  // Click or press Enter/Space on any visited position to jump to when it was visited.
+  function jumpToNode(target) {
+    const node = target.closest("[data-id]");
     if (!node || $("quiz").checked) return;
     const found = steps.findIndex((s) => key(s.path) === node.dataset.id);
     if (found >= 0) { stop(); note = ""; at = found; draw(); }
+  }
+  $("tree").addEventListener("click", (e) => jumpToNode(e.target));
+  $("tree").addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-id]")) { e.preventDefault(); jumpToNode(e.target); }
   });
   $("scrub").addEventListener("input", (e) => { stop(); at = Number(e.target.value); draw(); });
 
@@ -234,10 +248,12 @@
   window.Lab = {
     open(position, method) {
       if (position) { start = position; algo = method; $("quiz").checked = false; }
+      else { start = G.createState(3); algo = "ab"; }
       build();
       tab("steps");
     },
     redraw: () => draw(),
+    stop,
   };
   build();
   effort("321");

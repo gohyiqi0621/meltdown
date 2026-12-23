@@ -7,7 +7,7 @@
 
   function wake() { // browsers only allow sound after a click or key press
     if (ctx) { if (ctx.state === "suspended" && !document.hidden) ctx.resume(); return; }
-    ctx = new AudioContext();
+    try { ctx = new AudioContext(); } catch { return; }
     musicBus = ctx.createGain(); sfxBus = ctx.createGain();
     musicBus.connect(ctx.destination); sfxBus.connect(ctx.destination);
     makeRain();
@@ -53,7 +53,8 @@
   const bass = [0, 9, 7, 7, 0, 9, 7, 0];
   const pitch = (semi) => 261.63 * 2 ** (semi / 12);
   function schedule() {
-    if (ctx.state !== "running") return;
+    if (!ctx || ctx.state !== "running") return;
+    if (!level.music) { nextAt = ctx.currentTime + 0.2; return; }
     if (nextAt < ctx.currentTime) nextAt = ctx.currentTime + 0.05;
     while (nextAt < ctx.currentTime + 0.4) {
       const n = tune[step % 64];
