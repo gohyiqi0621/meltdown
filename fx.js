@@ -55,6 +55,14 @@
         g.globalAlpha = 0.35 + 0.3 * Math.sin(t * 1.3 + d.p);
         g.drawImage(warm, x - 9, y - 9, 18, 18);
       }
+    } else if (night === "boss") {
+      while (drops.length < 48) drops.push({ u: Math.random(), v: Math.random(), s: rand(0.03, 0.08), p: rand(0, 6), r: rand(6, 15) });
+      for (const d of drops) {
+        d.v -= d.s * dt; if (d.v < 0) { d.v = 0.85; d.u = Math.random(); }
+        const [x, y] = place(d.u + Math.sin(t * 1.1 + d.p) * 0.018, d.v);
+        g.globalAlpha = 0.45 + 0.4 * Math.sin(t * 3.2 + d.p);
+        g.drawImage(warm, x - d.r, y - d.r, d.r * 2, d.r * 2);
+      }
     } else {
       for (let i = 0; i < 4; i += 1) {
         const [u, v] = BULBS.stall[i * 2], [x, y] = place(u / 1500, v / 843), a = t * (2.2 + i * 0.4) + i * 2;

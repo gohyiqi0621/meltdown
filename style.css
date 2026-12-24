@@ -65,12 +65,15 @@ button { cursor: pointer; background: none; border: 0; touch-action: manipulatio
 
 /* Choose opponent */
 #select h2 { position: absolute; top: 44px; left: 0; right: 0; text-align: center; font-size: 44px; line-height: 1.1; text-shadow: 0 3px 10px #0009; }
-.lineup { position: absolute; left: 50%; translate: -50% 0; bottom: var(--counter); display: flex; gap: 20px; align-items: flex-end; clip-path: inset(-400px -400px 0); }
-.rival { position: relative; width: 400px; height: 470px; }
-.rival img { position: absolute; bottom: -14px; left: 0; width: 400px; transform-origin: bottom; transition: scale .35s var(--out), filter .25s; scale: .9; filter: brightness(.62); }
+.lineup { position: absolute; left: 50%; translate: -50% 0; bottom: var(--counter); display: flex; gap: 14px; align-items: flex-end; clip-path: inset(-400px -400px 0); }
+.rival { position: relative; width: 310px; height: 450px; }
+.rival[aria-pressed=true] { z-index: 2; }
+.rival img { position: absolute; bottom: -14px; left: 0; width: 310px; transform-origin: bottom; transition: scale .35s var(--out), filter .25s; scale: .9; filter: brightness(.62); pointer-events: none; }
 .rival:hover img { filter: brightness(.85); } .rival[aria-pressed=true] img { scale: 1.06; filter: none; }
 .rival.locked { cursor: not-allowed; } .rival.locked img { filter: brightness(0) opacity(.75); }
-.tag { position: absolute; bottom: 14px; left: 50%; translate: -50% 0; white-space: nowrap; background: var(--frost); color: var(--ink); border: 4px solid var(--line); border-radius: 12px; padding: 6px 16px; font: 600 24px/1.2 Barlow, sans-serif; display: flex; gap: 10px; align-items: center; }
+.tag { position: absolute; bottom: 14px; left: 50%; translate: -50% 0; white-space: nowrap; background: var(--frost); color: var(--ink); border: 4px solid var(--line); border-radius: 12px; padding: 6px 14px; font: 600 22px/1.2 Barlow, sans-serif; display: flex; gap: 8px; align-items: center; pointer-events: none; }
+.boss-chip { background: #762444; color: #ffdc4a; font: 400 15px/1 Bungee, sans-serif; padding: 4px 7px; border-radius: 7px; letter-spacing: .04em; }
+.rival.boss .tag { border-color: #6b1d3d; }
 .rival[aria-pressed=true] .tag { background: var(--mango); }
 .starrow { display: inline-flex; gap: 2px; } .starrow svg { width: 28px; } .starrow path { fill: #0000001a; stroke: var(--line); stroke-width: 3; stroke-linejoin: round; } .starrow .on path { fill: #ffdc4a; }
 .chosen { position: absolute; left: 50%; translate: -50% 0; bottom: 34px; width: min(1240px, calc(100% - 80px)); min-height: 160px; display: grid; grid-template-columns: 1fr auto auto; gap: 36px; align-items: center; background: var(--frost); color: var(--ink); border: 5px solid var(--line); border-radius: 18px; padding: 20px 32px; }
@@ -81,8 +84,8 @@ legend { font-size: .85em; color: var(--soft); margin-bottom: 4px; }
 .toggle button + button { border-left: 4px solid var(--line); } .toggle button[aria-pressed=true] { background: var(--green); color: #fff; }
 .toggle button:focus-visible { outline-color: var(--red); outline-offset: -6px; }
 .plate.big { font-size: 36px; padding: 20px 44px 28px; } .corner { position: absolute; left: 32px; top: 32px; }
-.tall #select h2 { top: 190px; font-size: 56px; padding: 0 40px; } .tall .lineup { gap: 0; bottom: max(var(--counter), 500px); } .tall .rival { width: 296px; height: 400px; } .tall .rival img { width: 340px; left: -22px; }
-.tall .tag { font-size: 32px; flex-direction: column; gap: 2px; white-space: normal; text-align: center; min-width: 200px; line-height: 1.1; } .tall .starrow svg { width: 40px; }
+.tall #select h2 { top: 190px; font-size: 56px; padding: 0 40px; } .tall .lineup { gap: 4px; bottom: max(var(--counter), 500px); } .tall .rival { width: 214px; height: 390px; } .tall .rival img { width: 244px; left: -15px; }
+.tall .tag { font-size: 24px; flex-direction: column; gap: 2px; white-space: normal; text-align: center; min-width: 176px; padding: 6px 10px; line-height: 1.1; } .tall .starrow svg { width: 30px; } .tall .boss-chip { font-size: 16px; }
 .tall .chosen { grid-template-columns: 1fr auto; bottom: 40px; gap: 16px 36px; } .tall .about { grid-column: 1 / -1; } .tall .chosen h3 { font-size: 56px; } .tall .toggle button { min-height: 92px; }
 
 /* Match */
@@ -98,8 +101,8 @@ legend { font-size: .85em; color: var(--soft); margin-bottom: 4px; }
 .bar img { display: block; width: 100%; }
 .slot.up .bar { transform: translateY(-34px); }
 .slot.gone .bar { opacity: 0; }
-.slot b { position: absolute; top: calc(100% + 15px); left: 50%; translate: -50% 0; font-size: 21px; line-height: 1; color: var(--line); z-index: 2; }
-.slot.unlucky b { color: #fff; background: var(--red); border-radius: 6px; padding: 5px 7px; margin-top: -5px; }
+.slot b { position: absolute; top: calc(100% + 15px); left: 50%; translate: -50% 0; font-size: clamp(14px, calc(220px / var(--n)), 21px); line-height: 1; color: var(--line); z-index: 2; }
+.slot.unlucky b { color: #fff; background: var(--red); border-radius: 6px; padding: 4px 6px; margin-top: -5px; }
 .melt { position: absolute; bottom: 0; left: 50%; width: 132px; aspect-ratio: 650 / 1028; translate: -50% 0; background: url(assets/melt.webp) 0 0 / 400% 100%; opacity: 0; }
 .melting .bar { opacity: 0; } .melting .melt { opacity: 1; animation: melt 1.8s steps(1) forwards; }
 @keyframes melt { 0% { background-position: 0 0; } 25% { background-position: 33.333% 0; } 60% { background-position: 66.666% 0; } 100% { background-position: 100% 0; } }
@@ -206,6 +209,8 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 [data-night=rain] #bgStall { filter: saturate(.75); } [data-night=rain] :is(.figure, .freezer > img) { filter: brightness(.9) saturate(.88); }
 [data-night=midnight] .mood { opacity: 1; mix-blend-mode: multiply; background: radial-gradient(ellipse 48% 74% at 50% 34%, #d9cfae, #5d6796 70%, #3b4576); }
 [data-night=midnight] :is(.figure, .freezer > img) { filter: brightness(.93); }
+[data-night=boss] .mood { opacity: 1; mix-blend-mode: multiply; background: radial-gradient(ellipse 52% 72% at 50% 34%, #f5d6a6, #6a3366 66%, #2a1845); }
+[data-night=boss] #bgStall { filter: saturate(1.25) hue-rotate(-18deg) brightness(.86); } [data-night=boss] :is(.figure, .freezer > img) { filter: contrast(1.04) saturate(1.06); }
 
 /* What the opponent is thinking */
 .thought { position: absolute; right: calc(50% + 176px); top: 96px; width: 390px; background: var(--frost); border: 4px solid var(--line); border-radius: 46px; padding: 12px 14px 8px; z-index: 7; animation: puff .35s var(--out); }

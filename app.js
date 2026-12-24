@@ -16,9 +16,12 @@
     uncle: { name: "Uncle", night: "midnight", bars: 13, about: "13 bars. Searches to the very end with Alpha-Beta, so he never makes a mistake. Think hard about who should start.",
       start: "Thirteen tonight. Choose carefully, boss.", think: ["Let me count.", "Every ending, I check."], took: ["Your turn, boss.", "Take your time."],
       ahead: ["Your turn, boss. No rush.", "I know this one already."], behind: ["Eh. You've done this before.", "Wah. Good move."], melt: "Four left. There goes 3A.", won: "Forty years at this freezer, boss.", lost: "You beat my freezer. Respect." },
+    xinyu: { name: "Xinyu", night: "boss", bars: 17, boss: true, about: "Final Boss. 17 bars, no hints. Perfect Alpha-Beta with unpredictable traps. One slip and it's over.",
+      start: "Seventeen bars, no hints. Ready for the final boss?", think: ["Nice try. Let me check every line.", "Don't blink. I'm reading to zero."], took: ["Your move. Don't slip.", "Still hanging on? Your turn."],
+      ahead: ["Gotcha. No way out from here.", "One mistake is all I need."], behind: ["Okay, you actually know the math.", "Hmph. Not bad at all."], melt: "Four left! Bye-bye 3A.", won: "Final boss stays undefeated. Rematch?", lost: "Whoa... you actually beat me. Respect!" },
   };
-  const ORDER = ["adik", "auntie", "uncle"];
-  const FLAVOURS = ["redbean", "durian", "yam", "pandan", "rose", "corn", "redbean", "durian", "yam", "rose", "corn", "redbean", "durian", "yam", "rose"]; // slot 3A is always pandan
+  const ORDER = ["adik", "auntie", "uncle", "xinyu"];
+  const FLAVOURS = ["redbean", "durian", "yam", "pandan", "rose", "corn", "redbean", "durian", "yam", "rose", "corn", "redbean", "durian", "yam", "rose", "corn", "pandan"]; // slot 3A is always pandan
   const COLORS = { redbean: "#a9474c", durian: "#f3dc82", yam: "#a58bc0", pandan: "#7fb653", rose: "#ea8a9d", corn: "#f0a33a" };
 
   // One new message is found on the stick after each win.
@@ -26,10 +29,11 @@
     "α never goes down.", "β never goes up.", "α ≥ β? Stop looking.",
     "MAX takes the biggest, MIN takes the smallest.", "Pruning changes the work, never the answer.", "Try good moves first and you cut more.",
     "Leave them with 5 or 9 and you can win.", "A depth limit gives a guess, not a proof.", "Thirteen is unlucky for whoever starts.",
+    "Seventeen is the boss trap: leave 13, 9, then 5.",
   ];
   const TALE = [
-    "Forty years I've stood at this freezer. Adik only wants corn. Auntie only looks two moves ahead.",
-    "You looked all the way to the end, boss. Nobody has done that to me before.",
+    "Forty years I've stood at this freezer. Adik only wants corn. Auntie only looks two moves ahead. Even I couldn't stop Xinyu.",
+    "Seventeen bars, no hints, and you read all the way to the end. Nobody has beaten Xinyu before.",
     "So take the key. The freezer is yours now. Just remember: never trust four.",
   ];
 
@@ -37,7 +41,7 @@
   const save = { stars: {}, sticks: [], best: 0, friendBars: 10, music: 5, sfx: 7, unlock: false };
   try { Object.assign(save, JSON.parse(localStorage.getItem("meltdown")) || {}); } catch { /* private mode: play without saving */ }
   function store() { try { localStorage.setItem("meltdown", JSON.stringify(save)); } catch { /* same */ } }
-  const mysteryOpen = () => save.unlock || save.stars.uncle > 0;
+  const mysteryOpen = () => save.unlock || save.stars.xinyu > 0;
   const isOpen = (id) => save.unlock || id === "adik" || save.stars[ORDER[ORDER.indexOf(id) - 1]] > 0;
 
   /* ---------- stage: fills the window and scales like a game canvas ---------- */
@@ -103,9 +107,10 @@
     $("lineup").replaceChildren(...ORDER.map((id) => {
       const b = document.createElement("button"), won = save.stars[id] || 0, unlocked = isOpen(id);
       b.type = "button";
-      b.className = "rival" + (unlocked ? "" : " locked");
+      b.className = "rival" + (unlocked ? "" : " locked") + (LEVELS[id].boss ? " boss" : "");
       b.dataset.id = id;
-      b.innerHTML = `<img alt="" src="assets/${id}-think.webp"><span class="tag">${unlocked ? LEVELS[id].name : "Beat " + LEVELS[ORDER[ORDER.indexOf(id) - 1]].name + " first"}</span>`;
+      const badge = LEVELS[id].boss && unlocked ? '<span class="boss-chip">BOSS</span>' : "";
+      b.innerHTML = `<img alt="" src="assets/${id}-think.webp"><span class="tag">${badge}${unlocked ? LEVELS[id].name : "Beat " + LEVELS[ORDER[ORDER.indexOf(id) - 1]].name + " first"}</span>`;
       if (unlocked) b.lastChild.append(starRow(won));
       b.addEventListener("click", () => {
         if (!unlocked) { Sound.play("no"); return; }
@@ -188,7 +193,7 @@
     $("log").replaceChildren();
     $("think").hidden = true;
     $("thought").hidden = true;
-    $("hint").hidden = kind === "lesson" || choosing;
+    $("hint").hidden = kind === "lesson" || choosing || (kind === "solo" && id === "xinyu");
     $("choose").hidden = kind !== "mystery";
     $("setup").hidden = kind !== "friend";
     $("takes").hidden = choosing;
@@ -369,13 +374,31 @@
     else say(line(L.ahead), "happy");
   }
 
-  /* Adik guesses, Auntie looks 2 moves ahead, Uncle searches to the end. */
+  /* Adik guesses, Auntie looks 2 moves ahead, Uncle uses Alpha-Beta, Xinyu adds unpredictable boss tie-breaks. */
+  const BOSS_ORDERS = [[3, 2, 1], [2, 1, 3], [1, 3, 2]];
+  function mmCount(n) {
+    const dp = [1];
+    for (let k = 1; k <= n; k += 1) {
+      let sum = 1;
+      for (const take of [3, 2, 1]) if (take <= k) { const r = k - take; sum += dp[r === G.UNSTABLE ? r - 1 : r]; }
+      dp[k] = sum;
+    }
+    return dp[n];
+  }
   function decide() {
     if (rival === "adik") {
       const legal = G.legalMoves(state);
       return { move: legal[Math.floor(Math.random() * legal.length)] };
     }
-    return rival === "auntie" ? G.depthLimited(state, 2) : G.alphaBeta(state);
+    if (rival === "auntie") return G.depthLimited(state, 2);
+    if (rival === "xinyu") {
+      const base = G.alphaBeta(state);
+      const winning = base.score === (state.turn === "MAX" ? 1 : 0);
+      if (winning) return base;
+      const order = BOSS_ORDERS[Math.floor(Math.random() * BOSS_ORDERS.length)];
+      return G.alphaBeta(state, { order });
+    }
+    return G.alphaBeta(state);
   }
 
   /* The thought bubble shows the first two moves of the search that is really running. */
@@ -438,7 +461,7 @@
         $("think").hidden = false;
         $("think").firstElementChild.textContent = rival === "auntie"
           ? `Auntie checked ${choice.visited} positions, 2 moves deep.`
-          : `Uncle checked ${choice.visited} positions. Plain Minimax needs ${G.minimax(from).visited}.`;
+          : `${LEVELS[rival].name} checked ${choice.visited} positions. Plain Minimax needs ${mmCount(from.bars).toLocaleString()}.`;
         $("inspect").hidden = from.bars > 6 || from.bars < 2;
         $("inspect").onclick = () => { if (!busy) showLab("match", from, rival === "auntie" ? "dl" : "ab"); };
       }, ms + 600);
@@ -460,7 +483,7 @@
   }
 
   function hint() {
-    if (!myTurn() || mode === "lesson" || mode === "mystery") return;
+    if (!myTurn() || mode === "lesson" || mode === "mystery" || rival === "xinyu") return;
     hints += 1;
     const best = G.alphaBeta(state).move;
     lift(best);
@@ -488,7 +511,7 @@
     let text = review(other(side));
     if (mode === "solo" && won && earned < 3) text += hints ? " Win without hints for more stars." : " Win without a single slip for the third star.";
     if (solo && ORDER.filter(isOpen).length > wasOpen) text = `${LEVELS[next].name} wants to play you now. ` + text;
-    if (mode === "solo" && won && rival === "uncle") text = "You beat the whole stall. " + text;
+    if (mode === "solo" && won && rival === "xinyu") text = "You beat the final boss and conquered the whole stall. " + text;
     if (mystery) {
       streak = won ? streak + 1 : 0;
       save.best = Math.max(save.best, streak);
