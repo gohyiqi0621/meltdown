@@ -243,6 +243,6 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 #credits { display: grid; gap: 14px; margin-top: -88px; } #credits dt { color: #b9d0c8; font-size: 22px; } #credits dd { font: 600 30px/1.25 Barlow, sans-serif; }
 #title .menu button { font-size: 32px; padding-block: 12px; } #title .menu button:first-child { font-size: 64px; padding-block: 0 20px; } #title .menu button:first-child::before { top: 6px; height: 56px; }
 .tall #title .menu button { font-size: 46px; padding-block: 16px; } .tall #title .menu button:first-child { font-size: 88px; padding-bottom: 24px; } .tall #title .menu { top: 300px; }
-.tall #ending::before { background: linear-gradient(#08171dd9 45%, transparent 62%); } .tall  .tall .tale { left: 50px; right: 50px; width: auto; top: 90px; } .tall #taleText { font-size: 46px; } .tall #credits dt { font-size: 32px; } .tall #credits dd { font-size: 38px; }
+.tall #ending::before { background: linear-gradient(#08171dd9 45%, transparent 62%); } .tall .tale { left: 50px; right: 50px; width: auto; top: 90px; } .tall #taleText { font-size: 46px; } .tall #credits dt { font-size: 32px; } .tall #credits dd { font-size: 38px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition: none !important; } }

@@ -7,7 +7,7 @@
   const key = (path) => path.join("-") || "root";
   const barsText = (n) => `${n} ${n === 1 ? "bar" : "bars"} left`;
 
-  const DEPTH = 2; // the same limit Auntie uses
+  const DEPTH = 2; // the same limit Wenjun uses
   let start = G.createState(3), algo = "ab", steps, at, timer = null, asking = false, note = "", right = 0, asked = 0;
   let nodes; // every node of the full tree, with its position on the page
 

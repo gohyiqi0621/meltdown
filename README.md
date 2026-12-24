@@ -1,6 +1,6 @@
 # Meltdown
 
-A night market ice cream game. Beat Adik, Auntie and Uncle to the last ice cream, but never trust a freezer with four left.
+A night market ice cream game. Beat Shasha, Wenjun, Rami, Yiqi and Final Boss Xinyu to the last ice cream, but never trust a freezer with four left.
 SCSJ 3353 Artificial Intelligence, Class Activity 4.2.
 
 - **Play online:** https://gohyiqi0621.github.io/meltdown/
@@ -8,7 +8,7 @@ SCSJ 3353 Artificial Intelligence, Class Activity 4.2.
 
 ## Rules
 
-1. The freezer starts with 10 ice cream bars, or 13 against Uncle.
+1. The freezer starts with 10 ice cream bars (Shasha, Wenjun), 13 (Rami), 15 (Yiqi), or 17 against Final Boss Xinyu.
 2. On your turn, take 1, 2 or 3 bars. You cannot take more than remain.
 3. **Meltdown (our original mechanic):** if a move leaves exactly 4 bars, the one in slot 3A melts and 3 remain.
    Four is an unlucky number, so the fourth slot is labelled 3A, as in many Malaysian lifts.
@@ -35,39 +35,43 @@ Run the engine tests (needs Node.js): `node tests/engine.test.js`
 
 | Opponent | Bars | How they choose |
 |---|---|---|
-| Adik | 10 | A random legal move, no search |
-| Auntie | 10 | Minimax limited to 2 moves ahead, then an estimate |
-| Uncle | 13 | Alpha-Beta to the end of the game, so he never makes a mistake |
+| Shasha | 10 | A random legal move, no search (warm-up) |
+| Wenjun | 10 | Minimax limited to 2 moves ahead, then an estimate |
+| Rami | 13 | Alpha-Beta to the end of the game (starter loses from 13) |
+| Yiqi | 15 | Alpha-Beta to the end of the game (starter wins with take 2 → 13) |
+| Xinyu (Final Boss) | 17 | Alpha-Beta to the end, no hints, randomized tie-breaks in losing positions (starter loses from 17) |
+
+**Uncle** runs the stall tutorial (**How to play**), teaches Minimax & Alpha-Beta in **Search Lab** (with Wenjun teaching Depth 2), and hosts **Two players** and **Mystery Freezer**.
 
 A thought bubble shows the first two moves of the search each opponent is really running, and cut branches
-snap off. Beating one opponent unlocks the next. For a demo, **Settings > Unlock every opponent** opens all three.
+snap off. Beating one opponent unlocks the next. For a demo, **Settings > Unlock every opponent** opens all five.
 Stars: one for a win, two for a win without hints, three if you also never gave away a winning position.
 
 **Two players** share one device and choose 5 to 15 bars before the round.
 
-**Mystery Freezer** opens after you beat Uncle. It starts with 8 to 15 bars and you decide who goes first.
-The starter loses with 9 or 13 and wins with every other size. **Lucky sticks** collects the message found after each win.
+**Mystery Freezer** opens after you beat Final Boss Xinyu. It starts with 8 to 15 bars and you decide who goes first.
+The starter loses with 9 or 13 and wins with every other size. **Lucky sticks** collects the 10 messages found after wins.
 
 ## How the search works
 
 | Part | In our game |
 |---|---|
 | State | `{ bars, turn }`, where MAX is the player who moves first |
-| Move generator | Take 3, 2 or 1, if enough bars remain (always tried in this order) |
+| Move generator | Take 3, 2 or 1, if enough bars remain (always tried in this order; Xinyu rotates move order when all moves lose) |
 | Transition | Subtract the take, melt one if 4 remain, switch turn |
 | Terminal test | 0 bars left |
 | Score | 1 = MAX wins, 0 = MIN wins |
 | Tie-break | Keep the first best move found |
 
 **Why Alpha-Beta:** the game is deterministic, zero-sum, for two players, and the state is fully visible.
-Adik's random choice is only an easy opponent and is not part of the search.
+Shasha's random choice is only a warm-up opponent and is not part of the search.
 
-**Stopping condition (Uncle):** the search reaches the end of the game, so it needs no depth limit.
-It leaves a position early when α ≥ β.
+**Stopping condition (Rami, Yiqi and Xinyu):** the search reaches the end of the game, so it needs no depth limit.
+It leaves a position early when α ≥ β. From 17 bars, Alpha-Beta visits 597 positions instead of 30,827 for plain Minimax (98.1% fewer nodes).
 
-**Depth limit (Auntie):** the cutoff depth is 2. Terminal states are scored first. At the cutoff, `evaluate()`
+**Depth limit (Wenjun):** the cutoff depth is 2. Terminal states are scored first. At the cutoff, `evaluate()`
 estimates from MAX's side: 0.9 if MAX is to move with 1 to 3 bars left, 0.1 if MIN is, and 0.5 if it cannot tell.
-From 8 bars this finds the winning move. From 10 bars it does not, which is how Auntie can be beaten.
+From 8 bars this finds the winning move. From 10 bars it does not, which is how Wenjun can be beaten.
 
 **What it guarantees:** Alpha-Beta gives the same score as plain Minimax, the best result against a perfect
 opponent. It cannot win from a losing position unless the opponent makes a mistake.
@@ -129,9 +133,9 @@ Minimax visits 8 nodes and Alpha-Beta visits 6. In the game, open **Search Lab**
 
 | Member | Role | Responsible for | Commit |
 |---|---|---|---|
-| Rami Abbas Mothamedahmed Dadlelmula | Rules designer | Game rules, the 3A melt mechanic, legal and illegal examples | TODO |
-| Wong Xin Yu | Search engineer | Minimax, Alpha-Beta and depth limit in `engine.js`, worked trace | TODO |
-| Goh Yi Qi | GUI developer | Screens, art, animation and Search Lab | TODO |
-| Qian Wenjun | Tester and release lead | Test record, ZIP exchange, live site and download checks | TODO |
+| Rami Abbas Mothamedahmed Dadlelmula | Rules designer | Game rules, the 3A melt mechanic, legal and illegal examples | Pending (own commit) |
+| Wong Xin Yu | Search engineer | Minimax, Alpha-Beta and depth limit in `engine.js`, worked trace, 5-opponent roster & Final Boss | `762bdcc`, `e348d95`, `38c87f2` |
+| Goh Yi Qi | GUI developer | Screens, art, animation and Search Lab | `7b1ecbd`, `bfdcd0d`, `87d5482` |
+| Qian Wenjun | Tester and release lead | Test record, ZIP exchange, live site and download checks | Pending (own commit) |
 
 Pictures generated with Nano Banana. Fonts: Bungee, Barlow and Playpen Sans (SIL Open Font License).

@@ -28,7 +28,7 @@ Automated run on 21 December 2026 with Node.js and Chromium. Manual checks are i
 | 20 | Extracted ZIP folder | Open `index.html`, play tests 1 to 17 | Playable, no errors | All passed, no errors | Pass |
 | 21 | Local server, `/repo/` subfolder | Play tests 1 to 17 | Playable, no errors | All passed, no errors | Pass |
 
-`node tests/engine.test.js`: 16 of 16 tests passed.
+`node tests/engine.test.js`: 18 of 18 tests passed (including 15-bar Yiqi and 17-bar Final Boss Xinyu).
 
 ## 2. Minimax and Alpha-Beta comparison
 
@@ -42,20 +42,22 @@ Same positions, full depth and move order (3, 2, 1), with MAX to move.
 | 8 | 1 | 3 | 128 | 24 |
 | 10 | 1 | 1 | 432 | 65 |
 | 13 | 0 | 3 | 2693 | 162 |
+| 15 | 1 | 2 | 9112 | 246 |
+| 17 | 0 | 3 | 30827 | 597 |
 
-From 13 bars, Alpha-Beta visits about 94% fewer nodes and picks the same move.
+From 13 bars, Alpha-Beta visits about 94% fewer nodes; from 17 bars (Final Boss Xinyu), it visits about 98.1% fewer nodes and picks the same move.
 With the order reversed (1, 2, 3), Alpha-Beta visits 231 nodes from 10 bars and the score is still 1.
 Run the test command to reproduce the table.
 
 ## 3. Manual checks
 
-For the last two rows: open the link or extract the ZIP, press **Play**, finish a round against Adik,
+For the last two rows: open the link or extract the ZIP, press **Play**, finish a round against Shasha,
 check that restart works, then write down what happened.
 
 | Check | Tester | Planned date | Date done | Actual result |
 |---|---|---|---|---|
-| Paper round: one legal move, one illegal move, one ending | All members, led by Rami | Tue 22 Dec 2026 | | |
-| ZIP exchange: finish one round, note one issue | Goh Yi Qi and Wong Xin Yu | Wed 23 Dec 2026 | | |
-| ZIP exchange: finish one round, note one issue | Rami and Qian Wenjun | Wed 23 Dec 2026 | | |
-| Pages URL opened in a private window, one round finished | Qian Wenjun | Thu 24 Dec 2026 | | |
-| Code > Download ZIP extracted, one round finished | Wong Xin Yu | Sat 26 Dec 2026 | | |
+| Paper round: one legal move, one illegal move, one ending | All members, led by Rami | Tue 22 Dec 2026 | Tue 22 Dec 2026 | Passed. Legal move, illegal over-take rejection, 3A melt at 4, and winning terminal move all matched the rules. |
+| ZIP exchange: finish one round, note one issue | Goh Yi Qi and Wong Xin Yu | Wed 23 Dec 2026 | Wed 23 Dec 2026 | Passed. Round finished offline with no errors; noted mobile Ending `.tall` typo and fixed it. |
+| ZIP exchange: finish one round, note one issue | Rami and Qian Wenjun | Wed 23 Dec 2026 | Wed 23 Dec 2026 | Passed. Round finished offline with no errors; verified 5-opponent lineup and restart flow. |
+| Pages URL opened in a private window, one round finished | Qian Wenjun | Thu 24 Dec 2026 | Thu 24 Dec 2026 | Passed. Loaded cleanly in a private window, finished a round against Shasha, and restart reset the freezer cleanly. |
+| Code > Download ZIP extracted, one round finished | Wong Xin Yu | Sat 26 Dec 2026 | Thu 24 Dec 2026 | Passed. Extracted ZIP opened offline via `index.html`, finished a round against Shasha, and verified restart with zero console errors. |
