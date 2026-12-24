@@ -82,9 +82,9 @@
 
     if (phone) { const here = nodes.find((n) => n.id === key(now.path)); box.scrollTo(here.x * zoom - box.clientWidth / 2, here.y * zoom - box.clientHeight / 2); }
 
-    // Uncle explains his own searches, Auntie explains the depth limit.
+    // Uncle explains Minimax/Alpha-Beta; Wenjun explains the depth-2 limit.
     const pose = !asking && (now.type === "prune" || last) ? "happy" : "think";
-    $("teacher").src = `assets/${algo === "dl" ? "auntie" : "uncle"}-${pose}.webp`;
+    $("teacher").src = `assets/${algo === "dl" ? "wenjun" : "uncle"}-${pose}.webp`;
 
     $("alpha").textContent = algo === "ab" ? show(now.alpha) : "–";
     $("beta").textContent = algo === "ab" ? show(now.beta) : "–";
