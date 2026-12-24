@@ -16,11 +16,14 @@
     uncle: { name: "Uncle", night: "midnight", bars: 13, about: "13 bars. Searches to the very end with Alpha-Beta, so he never makes a mistake. Think hard about who should start.",
       start: "Thirteen tonight. Choose carefully, boss.", think: ["Let me count.", "Every ending, I check."], took: ["Your turn, boss.", "Take your time."],
       ahead: ["Your turn, boss. No rush.", "I know this one already."], behind: ["Eh. You've done this before.", "Wah. Good move."], melt: "Four left. There goes 3A.", won: "Forty years at this freezer, boss.", lost: "You beat my freezer. Respect." },
+    yiqi: { name: "Yiqi", night: "neon", bars: 15, about: "15 bars. Full Alpha-Beta to the end. Unlike Uncle, don't let him go first — one slip and he traps you on 13.",
+      start: "Fifteen bars tonight. Sure you want to give me first move?", think: ["Hold on, let me trace this.", "Adjusting my glasses... checking every branch."], took: ["Your turn. Watch the count.", "Clean move. Now show me yours."],
+      ahead: ["Locked in. I've got this from here.", "That leaves me the winning line."], behind: ["Whoa, you spotted 13 right away.", "Okay, respect. Tight play."], melt: "Four left — there goes 3A.", won: "Calculated to zero. Want another round?", lost: "Nice read! You're ready for Xinyu now." },
     xinyu: { name: "Xinyu", night: "boss", bars: 17, boss: true, about: "Final Boss. 17 bars, no hints. Perfect Alpha-Beta with unpredictable traps. One slip and it's over.",
       start: "Seventeen bars, no hints. Ready for the final boss?", think: ["Nice try. Let me check every line.", "Don't blink. I'm reading to zero."], took: ["Your move. Don't slip.", "Still hanging on? Your turn."],
       ahead: ["Gotcha. No way out from here.", "One mistake is all I need."], behind: ["Okay, you actually know the math.", "Hmph. Not bad at all."], melt: "Four left! Bye-bye 3A.", won: "Final boss stays undefeated. Rematch?", lost: "Whoa... you actually beat me. Respect!" },
   };
-  const ORDER = ["adik", "auntie", "uncle", "xinyu"];
+  const ORDER = ["adik", "auntie", "uncle", "yiqi", "xinyu"];
   const FLAVOURS = ["redbean", "durian", "yam", "pandan", "rose", "corn", "redbean", "durian", "yam", "rose", "corn", "redbean", "durian", "yam", "rose", "corn", "pandan"]; // slot 3A is always pandan
   const COLORS = { redbean: "#a9474c", durian: "#f3dc82", yam: "#a58bc0", pandan: "#7fb653", rose: "#ea8a9d", corn: "#f0a33a" };
 
@@ -32,7 +35,7 @@
     "Seventeen is the boss trap: leave 13, 9, then 5.",
   ];
   const TALE = [
-    "Forty years I've stood at this freezer. Adik only wants corn. Auntie only looks two moves ahead. Even I couldn't stop Xinyu.",
+    "Forty years I've stood at this freezer. Adik only wants corn. Auntie only looks two moves ahead. Yiqi reads every branch, and even we couldn't stop Xinyu.",
     "Seventeen bars, no hints, and you read all the way to the end. Nobody has beaten Xinyu before.",
     "So take the key. The freezer is yours now. Just remember: never trust four.",
   ];

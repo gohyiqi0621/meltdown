@@ -106,6 +106,15 @@ test("Mystery Freezer: only 9 and 13 are lost for the starter from 8 to 15", () 
   assert.deepEqual(lost, [9, 13]);
 });
 
+test("Yiqi: with 15 bars the first player wins with take 2 against every line of play", () => {
+  assert.deepEqual([G.alphaBeta(G.createState(15)).move, G.alphaBeta(G.createState(15)).score], [2, 1]);
+  (function play(s) {
+    if (G.isTerminal(s)) return assert.equal(G.winner(s), "MAX");
+    const moves = s.turn === "MAX" ? [G.alphaBeta(s).move] : G.legalMoves(s);
+    moves.forEach((m) => play(G.applyMove(s, m)));
+  })(G.createState(15));
+});
+
 test("Final Boss Xinyu: with 17 bars the second player wins against every line of play", () => {
   assert.equal(G.alphaBeta(G.createState(17)).score, 0);
   assert.equal(G.alphaBeta(G.createState(17), { order: [2, 1, 3] }).score, 0);

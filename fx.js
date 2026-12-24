@@ -55,6 +55,14 @@
         g.globalAlpha = 0.35 + 0.3 * Math.sin(t * 1.3 + d.p);
         g.drawImage(warm, x - 9, y - 9, 18, 18);
       }
+    } else if (night === "neon") {
+      while (drops.length < 36) drops.push({ u: Math.random(), v: Math.random(), s: rand(0.012, 0.035), p: rand(0, 6), r: rand(6, 13) });
+      for (const d of drops) {
+        d.v -= d.s * dt; if (d.v < 0) { d.v = 0.85; d.u = Math.random(); }
+        const [x, y] = place(d.u + Math.sin(t * 0.7 + d.p) * 0.016, d.v);
+        g.globalAlpha = 0.32 + 0.28 * Math.sin(t * 2.1 + d.p);
+        g.drawImage(cold, x - d.r, y - d.r, d.r * 2, d.r * 2);
+      }
     } else if (night === "boss") {
       while (drops.length < 48) drops.push({ u: Math.random(), v: Math.random(), s: rand(0.03, 0.08), p: rand(0, 6), r: rand(6, 15) });
       for (const d of drops) {
