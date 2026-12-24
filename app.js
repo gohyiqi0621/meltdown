@@ -77,24 +77,8 @@
     FX.scene(screen === "lab" ? "" : screen === "ending" ? "ending" : isTitle ? "title" : "stall", (u, v) => [art.x + u * art.w, art.y + v * art.h], art.w / 1600, opening);
   }
 
-  const preloaded = new Set();
-  function preloadPoses(id) {
-    if (preloaded.has(id)) return;
-    preloaded.add(id);
-    for (const pose of ["think", "happy", "upset"]) new Image().src = `assets/${id}-${pose}.webp`;
-  }
-  let returnStack = [], titleOrigin = null;
-  function syncInert() {
-    const visible = [...document.querySelectorAll(".overlay")].filter((o) => !o.hidden);
-    const top = visible[visible.length - 1] || null;
-    $("main").inert = Boolean(top);
-    document.querySelectorAll(".overlay").forEach((o) => { o.inert = o !== top; });
-  }
   function go(name) {
-    if (screen === "lab" && name !== "lab") window.Lab?.stop();
-    if (screen === "title" && name !== "title" && document.activeElement?.closest("#title")) titleOrigin = document.activeElement;
     screen = name;
-    returnStack = [];
     document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.id !== name; });
     document.querySelectorAll(".overlay").forEach((o) => { o.hidden = true; });
     stage.dataset.screen = name;
@@ -102,30 +86,14 @@
     setNight(name === "select" ? LEVELS[chosen].night : name === "match" && versus() ? LEVELS[rival].night : "");
     FX.clear();
     stage.dataset.overlay = "";
-    syncInert();
     paint();
-    const restore = name === "title" && titleOrigin && titleOrigin.isConnected && !titleOrigin.hidden ? titleOrigin : null;
-    const first = restore || $(name).querySelector(name === "select" ? "#startMatch" : name === "match" ? "[data-take]" : name === "ending" ? "#taleNext" : "button");
+    const first = $(name).querySelector(name === "select" ? "#startMatch" : name === "match" ? "[data-take]" : name === "ending" ? "#taleNext" : "button");
     if (first) first.focus({ preventScroll: true });
   }
   function setNight(name) { stage.dataset.night = name; FX.night(name); Sound.rain(name === "rain"); }
-  function open(id) {
-    returnStack = returnStack.filter((x) => x.id !== id);
-    returnStack.push({ id, back: document.activeElement });
-    stage.dataset.overlay = id;
-    $(id).hidden = false;
-    syncInert();
-    $(id).querySelector("button, input").focus({ preventScroll: true });
-  }
-  function close(id) {
-    $(id).hidden = true;
-    const idx = returnStack.findIndex((x) => x.id === id);
-    const entry = idx >= 0 ? returnStack.splice(idx, 1)[0] : null;
-    const prev = returnStack[returnStack.length - 1];
-    stage.dataset.overlay = prev ? prev.id : "";
-    syncInert();
-    if (entry?.back && entry.back.isConnected && !entry.back.closest("[hidden]")) entry.back.focus({ preventScroll: true });
-  }
+  let returnTo = null;
+  function open(id) { returnTo = document.activeElement; stage.dataset.overlay = id; $(id).hidden = false; $(id).querySelector("button, input").focus({ preventScroll: true }); }
+  function close(id) { $(id).hidden = true; stage.dataset.overlay = ""; if (returnTo && returnTo.isConnected) returnTo.focus({ preventScroll: true }); }
   const covered = () => [...document.querySelectorAll(".overlay")].some((o) => !o.hidden);
 
   /* ---------- choose opponent ---------- */
@@ -165,48 +133,29 @@
     s.className = "starrow";
     s.setAttribute("role", "img");
     s.setAttribute("aria-label", `${n} of 3 stars`);
-    s.innerHTML = [1, 2, 3].map((i) => `<svg viewBox="0 0 40 40" aria-hidden="true" class="${i <= n ? "on" : ""}"><path d="M20 3l5 11.5 12 1.3-9 8.2 2.6 12L20 30l-10.6 6 2.6-12-9-8.2 12-1.3z"/></svg>`).join("");
+    s.innerHTML = [1, 2, 3].map((i) => `<svg viewBox="0 0 40 40" class="${i <= n ? "on" : ""}"><path d="M20 3l5 11.5 12 1.3-9 8.2 2.6 12L20 30l-10.6 6 2.6-12-9-8.2 12-1.3z"/></svg>`).join("");
     return s;
   }
 
   /* ---------- match ---------- */
   const takeButtons = [...document.querySelectorAll("[data-take]")];
-  let mode, rival, state, human, busy = true, moves, hints, slips, timers = [], pausedAnims = [], lesson = 0, turnCount, paused = false, streak = 0, choosing = false;
+  let mode, rival, state, human, busy = true, moves, hints, slips, timers = [], lesson = 0, turnCount, paused = false, streak = 0, choosing = false;
   const versus = () => mode === "solo" || mode === "mystery";
   const LESSONS = [
     { take: 1, say: "Welcome to my freezer. Take the last ice cream on the right. Click it, or press 1." },
-    { take: 3, say: "Good. You may take up to three. Click slot 5, choose Take 3, or press 3." },
+    { take: 3, say: "Good. You may take up to three. Click slot 5 to take it and everything to its right." },
     { take: 3, say: "That left four, and four is unlucky here. The one in 3A always melts. Now take all three." },
   ];
 
-  // Timers and animations that stop while the game is paused
+  // Timers that stop while the game is paused
   function later(fn, ms) {
     const t = { fn, left: ms, at: performance.now(), id: 0 };
     t.id = setTimeout(() => { timers = timers.filter((x) => x !== t); fn(); }, ms);
     timers.push(t);
   }
-  function freeze() {
-    paused = true;
-    stage.classList.add("paused");
-    FX.pause(true);
-    timers.forEach((t) => { clearTimeout(t.id); t.left -= performance.now() - t.at; });
-    pausedAnims = $("match").getAnimations ? $("match").getAnimations({ subtree: true }).filter((a) => a.playState === "running") : [];
-    pausedAnims.forEach((a) => a.pause());
-  }
-  function thaw() {
-    paused = false;
-    stage.classList.remove("paused");
-    FX.pause(false);
-    pausedAnims.forEach((a) => { if (a.playState === "paused") a.play(); });
-    pausedAnims = [];
-    const old = timers; timers = []; old.forEach((t) => later(t.fn, Math.max(0, t.left)));
-  }
-  function clearTimers() {
-    timers.forEach((t) => clearTimeout(t.id)); timers = []; paused = false;
-    stage.classList.remove("paused");
-    FX.pause(false);
-    pausedAnims = [];
-  }
+  function freeze() { paused = true; timers.forEach((t) => { clearTimeout(t.id); t.left -= performance.now() - t.at; }); }
+  function thaw() { paused = false; const old = timers; timers = []; old.forEach((t) => later(t.fn, Math.max(0, t.left))); }
+  function clearTimers() { timers.forEach((t) => clearTimeout(t.id)); timers = []; paused = false; }
 
   const other = (side) => (side === "MAX" ? "MIN" : "MAX");
   const isHuman = (side) => !versus() || side === human;
@@ -227,14 +176,13 @@
 
   function startMatch(kind, id, starter) {
     clearTimers();
-    preloadPoses(id);
     mode = kind; rival = id;
     human = starter === "you" ? "MAX" : "MIN"; // whoever starts is MAX
     choosing = kind === "mystery" || kind === "friend";
     // Mystery rounds: about half start from a lost size (9 or 13), so "always go first" fails.
     const surprise = Math.random() < 0.5 ? [9, 13][Math.floor(Math.random() * 2)] : [8, 10, 11, 12, 14, 15][Math.floor(Math.random() * 6)];
     state = G.createState(kind === "mystery" ? surprise : kind === "friend" ? save.friendBars : kind === "lesson" ? 8 : LEVELS[id].bars);
-    moves = []; hints = 0; slips = 0; lesson = 0; turnCount = 0; lifted = 0; busy = true;
+    moves = []; hints = 0; slips = 0; lesson = 0; turnCount = 0; busy = true;
     buildBars(state.bars);
     document.querySelectorAll(".sticks").forEach((s) => s.replaceChildren());
     $("log").replaceChildren();
@@ -285,6 +233,7 @@
     busy = false;
     $("setup").hidden = true;
     $("takes").hidden = false;
+    $("hint").hidden = false;
     Sound.play("pick");
     render();
     say(`${state.bars} it is. Player 1 goes first.`, "happy");
@@ -303,10 +252,7 @@
     takeButtons[0].focus({ preventScroll: true });
     if (!isHuman(state.turn)) { busy = true; render(); later(rivalTurn, 900); }
   }
-  const again = () => {
-    if (mode === "mystery" && state && !G.isTerminal(state) && moves.length > 0) streak = 0;
-    startMatch(mode, rival, human === "MAX" ? "you" : "them");
-  };
+  const again = () => startMatch(mode, rival, human === "MAX" ? "you" : "them");
 
   function buildBars(n) {
     $("bars").style.setProperty("--n", n);
@@ -319,6 +265,7 @@
       slot.addEventListener("click", () => {
         const take = state.bars - i;
         if (take < 1) return;
+        if (take > 3) return refuse(`That's ${take}. Three at most.`);
         tryTake(take);
       });
       return slot;
@@ -503,7 +450,6 @@
     if (G.isTerminal(state)) return;
     if (choosing) return refuse(mode === "friend" ? "Choose how many, then press Start." : "Tell me who goes first, boss.");
     if (!myTurn()) return refuse("Wait, not your turn yet.");
-    if (take > 3) return refuse(`That's ${take}. Three at most.`);
     if (!G.isLegal(state, take)) return refuse(`Only ${state.bars} left. You can't take ${take}.`);
     if (mode === "lesson" && take !== LESSONS[lesson].take) return refuse(`Take ${LESSONS[lesson].take} this time, boss.`);
     play(take);
@@ -514,13 +460,12 @@
   }
 
   function hint() {
-    if (!myTurn() || mode === "lesson" || mode === "mystery" || mode === "friend") return;
+    if (!myTurn() || mode === "lesson" || mode === "mystery") return;
     hints += 1;
     const best = G.alphaBeta(state).move;
     lift(best);
     takeButtons.forEach((b) => b.classList.toggle("hinted", Number(b.dataset.take) === best));
-    const cap = hints === 1 && mode === "solo" ? " Using a hint caps this round at 1 star." : "";
-    say((canWin(state, state.turn) ? `Take ${best}. You can win from here.` : `Take ${best} and hope. Perfect play beats you from here.`) + cap);
+    say(canWin(state, state.turn) ? `Take ${best}. You can win from here.` : `Take ${best} and hope. Perfect play beats you from here.`);
   }
 
   /* ---------- result ---------- */
@@ -584,12 +529,13 @@
     $("resultText").textContent = text;
     $("stars").replaceChildren(...(earned ? [starRow(earned)] : []));
     $("stars").hidden = !earned;
+    if (earned) $("stars").setAttribute("aria-label", `${earned} of 3 stars`);
     $("log").hidden = mode === "lesson";
     $("resultNext").textContent = nextLabel;
     $("resultNext").onclick = onNext;
     $("resultRetry").hidden = / again$|^Next freezer/.test(nextLabel);
     open("result");
-    for (let i = 0; i < earned; i += 1) later(() => Sound.play("star"), 500 + i * 220);
+    for (let i = 0; i < earned; i += 1) setTimeout(() => Sound.play("star"), 500 + i * 220);
   }
 
   /* ---------- lucky sticks and ending ---------- */
@@ -628,7 +574,6 @@
     window.Lab.open(position, method);
   }
   function leaveLab() {
-    window.Lab.stop();
     if (labFrom !== "match") return go(labFrom);
     go("match"); thaw(); render();
   }
@@ -662,9 +607,7 @@
   $("resume").addEventListener("click", resume);
   $("restart").addEventListener("click", again);
   $("leave").addEventListener("click", leave);
-  $("pauseSettings").addEventListener("click", () => open("settings"));
-  $("pause").addEventListener("click", (e) => { if (e.target === $("pause")) resume(); });
-  $("settings").addEventListener("click", (e) => { if (e.target === $("settings")) closeSettings(); });
+  $("pauseSettings").addEventListener("click", () => { $("settings").hidden = false; $("settingsClose").focus(); });
   $("resultRetry").addEventListener("click", again);
   $("resultLeave").addEventListener("click", leave);
   $("labBack").addEventListener("click", leaveLab);
@@ -672,29 +615,11 @@
   $("music").value = save.music; $("sfx").value = save.sfx; $("unlock").checked = save.unlock;
   Sound.set("music", save.music); Sound.set("sfx", save.sfx);
   for (const kind of ["music", "sfx"]) $(kind).addEventListener("input", (e) => { save[kind] = Number(e.target.value); Sound.set(kind, save[kind]); store(); if (kind === "sfx") Sound.play("pick"); });
-  $("unlock").addEventListener("change", (e) => { save.unlock = e.target.checked; store(); $("mysteryItem").hidden = !mysteryOpen(); if (save.unlock) ORDER.forEach(preloadPoses); if (screen === "select") showSelect(); });
-  let resetArm = null;
-  $("reset").addEventListener("click", () => {
-    if (!resetArm) {
-      $("reset").textContent = "Tap again to clear";
-      $("resetStatus").textContent = "Tap Clear my progress again to confirm.";
-      resetArm = setTimeout(() => { resetArm = null; $("reset").textContent = "Clear my progress"; }, 4000);
-      return;
-    }
-    clearTimeout(resetArm); resetArm = null;
-    save.stars = {}; save.sticks = []; save.best = 0; save.friendBars = 10; save.unlock = false; streak = 0;
-    $("unlock").checked = false;
-    store();
-    $("mysteryItem").hidden = !mysteryOpen();
-    if (screen === "select") showSelect();
-    $("reset").textContent = "Cleared";
-    $("resetStatus").textContent = "Progress cleared.";
-    setTimeout(() => { $("reset").textContent = "Clear my progress"; }, 1500);
-  });
+  $("unlock").addEventListener("change", (e) => { save.unlock = e.target.checked; store(); $("mysteryItem").hidden = !mysteryOpen(); if (screen === "select") showSelect(); });
+  $("reset").addEventListener("click", () => { save.stars = {}; save.sticks = []; save.best = 0; store(); $("mysteryItem").hidden = !mysteryOpen(); $("reset").textContent = "Cleared"; setTimeout(() => { $("reset").textContent = "Clear my progress"; }, 1500); });
   $("fullscreen").addEventListener("click", () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); });
   function closeSettings() {
-    if (resetArm) { clearTimeout(resetArm); resetArm = null; $("reset").textContent = "Clear my progress"; }
-    close("settings");
+    if (!$("pause").hidden) { $("settings").hidden = true; $("resume").focus(); } else close("settings");
   }
   $("settingsClose").addEventListener("click", closeSettings);
 
@@ -709,9 +634,8 @@
       else if (screen === "select" || screen === "sticks" || screen === "ending") go("title");
       return;
     }
-    const isRange = e.target.tagName === "INPUT" && e.target.type === "range";
+    if (e.target.tagName === "INPUT") return;
     if (e.key.startsWith("Arrow") && !e.target.closest("#tree")) {
-      if (isRange && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
       const top = [...document.querySelectorAll(".overlay")].filter((o) => !o.hidden).pop() || $(screen);
       const all = [...top.querySelectorAll("button, input")].filter((b) => b.offsetParent && !b.disabled);
       const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
@@ -719,7 +643,6 @@
       e.preventDefault();
       return Sound.play("move");
     }
-    if (e.target.tagName === "INPUT") return;
     if (screen !== "match" || covered() || e.repeat) return;
     const key = e.key.toLowerCase();
     if (/^[0-9]$/.test(key)) { if (key >= "1" && key <= "3") tryTake(Number(key)); else refuse("Take 1, 2 or 3 only."); }
@@ -727,8 +650,8 @@
     else if (key === "r") again();
   });
 
-  // Preload poses only for unlocked opponents so first load stays light.
-  ORDER.filter(isOpen).forEach(preloadPoses);
+  // Fetch the poses early so characters never blink when they change.
+  for (const id of ORDER) for (const pose of ["think", "happy", "upset"]) new Image().src = `assets/${id}-${pose}.webp`;
   addEventListener("resize", fit);
   screen = "title";
   fit();

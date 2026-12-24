@@ -2,8 +2,7 @@
 (function () {
   "use strict";
   let night = "", drops = [];
-  const mq = matchMedia("(prefers-reduced-motion: reduce)");
-  let still = mq.matches, paused = false;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canvas = document.getElementById("fx"), g = canvas.getContext("2d");
   let W = 0, H = 0, scene = "", place = (u, v) => [u, v], unit = 1, mist = [], rings = [], bits = [], mouth = null, running = false;
 
@@ -120,21 +119,14 @@
       g.restore();
     }
     g.globalAlpha = 1;
-    if (!paused && !document.hidden && ((!still && scene) || bits.length)) requestAnimationFrame(frame); else running = false;
+    if (!still || bits.length) requestAnimationFrame(frame); else running = false;
   }
-  function run() {
-    if (!running && !paused && !document.hidden && ((!still && scene) || bits.length)) {
-      running = true; last = performance.now(); requestAnimationFrame(frame);
-    }
-  }
-  mq.addEventListener("change", (e) => { still = e.matches; if (still) { mist = []; rings = []; g.clearRect(0, 0, W, H); } else run(); });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) run(); });
+  function run() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
 
   window.FX = {
-    get still() { return still; },
-    pause(on) { paused = Boolean(on); if (!paused) run(); },
+    still,
     resize(w, h) { W = w; H = h; canvas.width = w; canvas.height = h; },
-    scene(name, fn, scale, opening) { if (name !== scene) { mist = []; rings = []; } scene = name; place = fn; unit = scale; mouth = opening; if (!scene) g.clearRect(0, 0, W, H); run(); },
+    scene(name, fn, scale, opening) { if (name !== scene) { mist = []; rings = []; } scene = name; place = fn; unit = scale; mouth = opening; run(); },
     night(name) { if (name !== night) { night = name; drops = []; } },
     clear() { bits = []; },
     burst(x, y, color, n = 14, power = 260) {

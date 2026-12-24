@@ -10,12 +10,11 @@
 </head>
 <body>
 <div id="stage">
-  <div class="backdrop" id="backdrop"><img id="bgTitle" src="assets/title.webp" alt=""><img id="bgEnding" src="assets/ending.webp" alt="" loading="lazy" decoding="async"><img id="bgStall" src="assets/stall.webp" alt="" loading="lazy" decoding="async"><div class="mood"></div></div>
+  <div class="backdrop" id="backdrop"><img id="bgTitle" src="assets/title.webp" alt=""><img id="bgEnding" src="assets/ending.webp" alt=""><img id="bgStall" src="assets/stall.webp" alt=""><div class="mood"></div></div>
 
-  <main id="main">
   <!-- Title -->
-  <section class="screen" id="title" aria-labelledby="titleHeading" hidden>
-    <h1 id="titleHeading" aria-label="Meltdown">
+  <section class="screen" id="title" hidden>
+    <h1 aria-label="Meltdown">
       <svg viewBox="0 0 760 190" aria-hidden="true">
         <g class="drips" stroke="#3b2416" stroke-width="7">
           <path fill="#f3dc82" d="M176 118v34c0 14 20 14 20 0v-34z"/><path fill="#7fb653" d="M297 118v50c0 15 22 15 22 0v-50z"/>
@@ -25,23 +24,19 @@
       </svg>
     </h1>
     <nav class="menu" aria-label="Main menu">
-      <div class="menu-play">
-        <button type="button" data-go="play">Play</button>
-        <button type="button" data-go="mystery" id="mysteryItem" hidden>Mystery Freezer</button>
-        <button type="button" data-go="tutorial">How to play</button>
-        <button type="button" data-go="friend">Two players</button>
-      </div>
-      <div class="menu-more">
-        <button type="button" data-go="lab">Search Lab</button>
-        <button type="button" data-go="sticks">Lucky sticks</button>
-        <button type="button" data-go="settings">Settings</button>
-      </div>
+      <button type="button" data-go="play">Play</button>
+      <button type="button" data-go="mystery" id="mysteryItem" hidden>Mystery Freezer</button>
+      <button type="button" data-go="tutorial">How to play</button>
+      <button type="button" data-go="friend">Two players</button>
+      <button type="button" data-go="lab">Search Lab</button>
+      <button type="button" data-go="sticks">Lucky sticks</button>
+      <button type="button" data-go="settings">Settings</button>
     </nav>
   </section>
 
   <!-- Choose opponent -->
-  <section class="screen" id="select" aria-labelledby="selectHeading" hidden>
-    <h2 id="selectHeading">Who's at the freezer tonight?</h2>
+  <section class="screen" id="select" hidden>
+    <h2>Who's at the freezer tonight?</h2>
     <div class="lineup" id="lineup"></div>
     <div class="chosen">
       <div class="about"><h3 id="chosenName"></h3><p id="chosenText"></p></div>
@@ -53,9 +48,9 @@
   </section>
 
   <!-- Match -->
-  <section class="screen" id="match" aria-label="Match" hidden>
+  <section class="screen" id="match" hidden>
     <div class="shake" id="shake">
-      <img class="figure" id="figure" src="assets/adik-happy.webp" alt="">
+      <img class="figure" id="figure" alt="">
       <div class="freezer" id="freezer">
         <img src="assets/freezer.webp" alt="">
         <div class="bars" id="bars" aria-hidden="true"></div>
@@ -84,16 +79,16 @@
     <p class="speech" id="speech" role="status" aria-live="polite"></p>
     <div class="hud">
       <button type="button" class="plate dark" id="pauseBtn">Pause</button>
-      <button type="button" class="plate dark" id="hint" title="Shows the best move (caps solo round at 1 star)">Hint</button>
+      <button type="button" class="plate dark" id="hint">Hint</button>
     </div>
     <div class="think" id="think" hidden><p></p><button type="button" class="plate dark" id="inspect">Show me how</button></div>
   </section>
 
   <!-- Search Lab -->
-  <section class="screen" id="lab" aria-labelledby="labHeading" hidden>
+  <section class="screen" id="lab" hidden>
     <div class="board">
       <div class="labtop">
-        <h2 id="labHeading">Search Lab</h2>
+        <h2>Search Lab</h2>
         <div class="toggle" id="labTabs"><button type="button" data-v="steps">Step through</button><button type="button" data-v="effort">Compare effort</button></div>
         <button type="button" class="plate dark" id="labBack">Back</button>
       </div>
@@ -111,7 +106,7 @@
           <img id="teacher" src="assets/uncle-think.webp" alt="">
           <div class="player"><button type="button" class="plate dark" id="back">Back</button><button type="button" class="plate" id="next">Next step</button><button type="button" class="plate dark" id="auto">Play</button></div>
           <input type="range" id="scrub" min="0" value="0" aria-label="Step in the search">
-          <p class="legend"><span><i class="k max"></i>MAX (first)</span><span><i class="k min"></i>MIN (second)</span><span><i class="k cut"></i>Cut, never visited</span><span id="legendCut" hidden><i class="k cutoff"></i>Depth limit (estimate)</span></p>
+          <p class="legend"><span><i class="k max"></i>MAX to move</span><span><i class="k min"></i>MIN to move</span><span><i class="k cut"></i>Cut, never visited</span></p>
         </aside>
       </div>
       <div class="labeffort" id="tabEffort" hidden>
@@ -124,15 +119,15 @@
   </section>
 
   <!-- Lucky sticks -->
-  <section class="screen" id="sticks" aria-labelledby="sticksHeading" hidden>
+  <section class="screen" id="sticks" hidden>
     <button type="button" class="plate dark corner" data-go="title">Back</button>
-    <h2 id="sticksHeading">Lucky sticks</h2>
+    <h2>Lucky sticks</h2>
     <p id="stickCount"></p>
     <ol id="stickList"></ol>
   </section>
 
   <!-- Ending -->
-  <section class="screen" id="ending" aria-label="Ending" hidden>
+  <section class="screen" id="ending" hidden>
     <div class="tale">
       <p id="taleText" aria-live="polite"></p>
       <dl id="credits" hidden>
@@ -144,29 +139,27 @@
       <div class="row"><button type="button" class="plate" id="taleNext">Next</button><button type="button" class="plate dark" data-go="title" id="taleLeave" hidden>Title screen</button></div>
     </div>
   </section>
-  </main>
 
   <!-- Overlays -->
-  <section class="overlay" id="result" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
+  <section class="overlay" id="result" hidden>
     <div class="stick"><span id="resultTitle"></span></div>
-    <div class="stars" id="stars"></div>
+    <div class="stars" id="stars" role="img"></div>
     <p id="resultText"></p>
     <p class="lucky" id="lucky" hidden></p>
     <ol id="log" aria-label="Moves this round"></ol>
     <div class="row"><button type="button" class="plate" id="resultNext"></button><button type="button" class="plate dark" id="resultRetry">Play again</button><button type="button" class="plate dark" id="resultLeave">Leave</button></div>
   </section>
-  <section class="overlay" id="pause" role="dialog" aria-modal="true" aria-labelledby="pauseHeading" hidden>
-    <h2 id="pauseHeading">Paused</h2>
-    <nav class="menu" aria-label="Pause menu"><button type="button" id="resume">Resume</button><button type="button" id="restart">Restart round</button><button type="button" id="pauseSettings">Settings</button><button type="button" id="leave">Leave the stall</button></nav>
+  <section class="overlay" id="pause" hidden aria-label="Paused">
+    <h2>Paused</h2>
+    <nav class="menu"><button type="button" id="resume">Resume</button><button type="button" id="restart">Restart round</button><button type="button" id="pauseSettings">Settings</button><button type="button" id="leave">Leave the stall</button></nav>
   </section>
-  <section class="overlay" id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsHeading" hidden>
-    <h2 id="settingsHeading">Settings</h2>
+  <section class="overlay" id="settings" hidden aria-label="Settings">
+    <h2>Settings</h2>
     <div class="options">
       <label><span>Music</span><input type="range" id="music" min="0" max="10"></label>
       <label><span>Sound effects</span><input type="range" id="sfx" min="0" max="10"></label>
       <label><span>Unlock every opponent</span><input type="checkbox" id="unlock"></label>
       <div class="row"><button type="button" class="plate dark" id="fullscreen">Full screen</button><button type="button" class="plate dark" id="reset">Clear my progress</button></div>
-      <p id="resetStatus" class="sr-only" role="status" aria-live="polite"></p>
       <p class="keys">Keys: 1, 2 and 3 take ice creams. H gives a hint, R restarts and Esc pauses. Arrow keys move through menus.</p>
     </div>
     <button type="button" class="plate" id="settingsClose">Done</button>
