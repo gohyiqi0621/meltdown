@@ -7,9 +7,9 @@
 
   /* ---------- opponents ---------- */
   const LEVELS = {
-    adik: { name: "Adik", night: "sunset", bars: 10, about: "10 bars. Picks at random, because he only cares about the flavours.",
-      start: "I want the corn one!", think: ["Hmm, this one?", "Eeny, meeny..."], took: ["Yum. Your turn!", "I like this one. You go!"],
-      ahead: ["Yum. Your turn!", "Hehe. You go!"], behind: ["Your turn!", "Wait, why are you smiling?"], melt: "Ahh! It melted!", won: "I got the last one!", lost: "Not fair. One more!" },
+    shasha: { name: "Dr Shasha", night: "sunset", bars: 10, about: "10 bars. Picks at random to warm you up before the real search begins.",
+      start: "Welcome to class! Let's warm up with ten bars.", think: ["Let's see what happens if I try this.", "A quick random pick for practice..."], took: ["Your turn! Watch the remaining bars.", "Nice move. Go ahead!"],
+      ahead: ["Your turn! Think carefully.", "Careful now, count the bars."], behind: ["Good job! You're getting the hang of it.", "Well spotted!"], melt: "Four left — remember the 3A meltdown rule!", won: "Good try! Review the rules and try again.", lost: "Well done! Ready for Auntie's depth-2 search?" },
     auntie: { name: "Auntie", night: "rain", bars: 10, about: "10 bars. Looks 2 moves ahead with depth-limited Minimax, then guesses the rest.",
       start: "Quick, quick. I have a stall to run.", think: ["Two steps ahead, always.", "Let me see..."], took: ["Go on, your turn.", "Your move, dear."],
       ahead: ["I can see how this ends.", "Careful now, dear."], behind: ["Eh? Who taught you this?", "Hmm. I didn't see that."], melt: "Four left! Aiyo, 3A again.", won: "Experience, dear.", lost: "Cannot be. Count again!" },
@@ -23,7 +23,7 @@
       start: "Seventeen bars, no hints. Ready for the final boss?", think: ["Nice try. Let me check every line.", "Don't blink. I'm reading to zero."], took: ["Your move. Don't slip.", "Still hanging on? Your turn."],
       ahead: ["Gotcha. No way out from here.", "One mistake is all I need."], behind: ["Okay, you actually know the math.", "Hmph. Not bad at all."], melt: "Four left! Bye-bye 3A.", won: "Final boss stays undefeated. Rematch?", lost: "Whoa... you actually beat me. Respect!" },
   };
-  const ORDER = ["adik", "auntie", "uncle", "yiqi", "xinyu"];
+  const ORDER = ["shasha", "auntie", "uncle", "yiqi", "xinyu"];
   const FLAVOURS = ["redbean", "durian", "yam", "pandan", "rose", "corn", "redbean", "durian", "yam", "rose", "corn", "redbean", "durian", "yam", "rose", "corn", "pandan"]; // slot 3A is always pandan
   const COLORS = { redbean: "#a9474c", durian: "#f3dc82", yam: "#a58bc0", pandan: "#7fb653", rose: "#ea8a9d", corn: "#f0a33a" };
 
@@ -35,7 +35,7 @@
     "Seventeen is the boss trap: leave 13, 9, then 5.",
   ];
   const TALE = [
-    "Forty years I've stood at this freezer. Adik only wants corn. Auntie only looks two moves ahead. Yiqi reads every branch, and even we couldn't stop Xinyu.",
+    "Forty years I've stood at this freezer. Dr Shasha warms you up with random moves. Auntie looks two moves ahead. Yiqi reads every branch, and even we couldn't stop Xinyu.",
     "Seventeen bars, no hints, and you read all the way to the end. Nobody has beaten Xinyu before.",
     "So take the key. The freezer is yours now. Just remember: never trust four.",
   ];
@@ -43,9 +43,10 @@
   /* ---------- saved progress ---------- */
   const save = { stars: {}, sticks: [], best: 0, friendBars: 10, music: 5, sfx: 7, unlock: false };
   try { Object.assign(save, JSON.parse(localStorage.getItem("meltdown")) || {}); } catch { /* private mode: play without saving */ }
+  if (save.stars.adik && !save.stars.shasha) save.stars.shasha = save.stars.adik;
   function store() { try { localStorage.setItem("meltdown", JSON.stringify(save)); } catch { /* same */ } }
   const mysteryOpen = () => save.unlock || save.stars.xinyu > 0;
-  const isOpen = (id) => save.unlock || id === "adik" || save.stars[ORDER[ORDER.indexOf(id) - 1]] > 0;
+  const isOpen = (id) => save.unlock || id === "shasha" || save.stars[ORDER[ORDER.indexOf(id) - 1]] > 0;
 
   /* ---------- stage: fills the window and scales like a game canvas ---------- */
   let W = 1600, H = 900, scale = 1, screen = "", labFrom = "title";
@@ -104,9 +105,9 @@
   const covered = () => [...document.querySelectorAll(".overlay")].some((o) => !o.hidden);
 
   /* ---------- choose opponent ---------- */
-  let chosen = "adik", first = "you";
+  let chosen = "shasha", first = "you";
   function showSelect() {
-    if (!isOpen(chosen)) chosen = "adik";
+    if (!isOpen(chosen)) chosen = "shasha";
     $("lineup").replaceChildren(...ORDER.map((id) => {
       const b = document.createElement("button"), won = save.stars[id] || 0, unlocked = isOpen(id);
       b.type = "button";
@@ -372,12 +373,12 @@
     if (!isHuman(state.turn)) return rivalTurn();
     if (side === human) return;
     const L = LEVELS[rival];
-    if (rival === "adik") say(line(L.took), "happy");
+    if (rival === "shasha") say(line(L.took), "happy");
     else if (canWin(state, human)) say(line(L.behind), "upset");
     else say(line(L.ahead), "happy");
   }
 
-  /* Adik guesses, Auntie looks 2 moves ahead, Uncle uses Alpha-Beta, Xinyu adds unpredictable boss tie-breaks. */
+  /* Dr Shasha guesses, Auntie looks 2 moves ahead, Uncle and Yiqi use Alpha-Beta, Xinyu adds unpredictable boss tie-breaks. */
   const BOSS_ORDERS = [[3, 2, 1], [2, 1, 3], [1, 3, 2]];
   function mmCount(n) {
     const dp = [1];
@@ -389,7 +390,7 @@
     return dp[n];
   }
   function decide() {
-    if (rival === "adik") {
+    if (rival === "shasha") {
       const legal = G.legalMoves(state);
       return { move: legal[Math.floor(Math.random() * legal.length)] };
     }
