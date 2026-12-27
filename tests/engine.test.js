@@ -126,6 +126,42 @@ test("Final Boss Xinyu: with 17 bars the second player wins against every line o
   })(G.createState(17));
 });
 
+// Plays a list of takes and returns the round the way app.js records it.
+function round(bars, takes) {
+  const moves = [];
+  let s = G.createState(bars);
+  for (const take of takes) { moves.push({ before: s, take, side: s.turn }); s = G.applyMove(s, take); }
+  return { moves, end: s };
+}
+test("turning point: finds the last slip, and none when the loser never had a win", () => {
+  // 7 left: MAX takes 1 (2 would win), then MIN leaves 5 and wins from there.
+  const lost = round(7, [1, 1, 1, 3]);
+  assert.deepEqual([lost.end.bars, G.winner(lost.end)], [0, "MIN"]);
+  assert.equal(G.turningPoint(lost.moves, "MAX"), 0);
+  // 5 left is already lost for whoever moves, so MAX made no mistake.
+  assert.equal(G.turningPoint(round(5, [1, 3]).moves, "MAX"), -1);
+  // Two slips by MAX: 10 take 3, then MIN slips too, then 6 take 2. The last one counts.
+  assert.equal(G.turningPoint(round(10, [3, 1, 2, 3]).moves, "MAX"), 2);
+});
+test("turning point: every possible round from 10 bars rewinds to a forced win, or had no win to lose", () => {
+  function beatsEveryReply(s, side) {
+    if (G.isTerminal(s)) return G.winner(s) === side;
+    const moves = s.turn === side ? [G.alphaBeta(s).move] : G.legalMoves(s);
+    return moves.every((m) => beatsEveryReply(G.applyMove(s, m), side));
+  }
+  (function all(s, moves) {
+    if (!G.isTerminal(s)) {
+      return G.legalMoves(s).forEach((take) => all(G.applyMove(s, take), [...moves, { before: s, take, side: s.turn }]));
+    }
+    if (!moves.length) return;
+    const loser = s.turn, i = G.turningPoint(moves, loser);
+    if (i < 0) return assert.ok(moves.every((m) => !G.canWin(m.before, loser)));
+    assert.equal(moves[i].side, loser);
+    assert.ok(beatsEveryReply(moves[i].before, loser));
+    assert.ok(moves.slice(i + 1).every((m) => !G.canWin(m.before, loser)), "a later chance was missed");
+  })(G.createState(10), []);
+});
+
 console.log("\n" + passed + " passed\n\nNodes visited, same move order, full depth, MAX to move");
 console.log("bars | score | move | Minimax | Alpha-Beta");
 for (let n = 1; n <= 13; n += 1) {

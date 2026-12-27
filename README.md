@@ -45,7 +45,11 @@ Run the engine tests (needs Node.js): `node tests/engine.test.js`
 
 A thought bubble shows the first two moves of the search each opponent is really running, and cut branches
 snap off. Beating one opponent unlocks the next. For a demo, **Settings > Unlock every opponent** opens all five.
-Stars: one for a win, two for a win without hints, three if you also never gave away a winning position.
+Stars: one for a win, two for a win without hints or rewinding, three if you also never gave away a winning position.
+
+**Fix that move** appears after a loss if you had a win and gave it away. It puts the round back to that exact
+position so you can try another move. Like hints, it limits the win to one star and is not available against
+Xinyu or in the Mystery Freezer. Two players can use it too.
 
 **Two players** share one device and choose 5 to 15 bars before the round.
 
@@ -72,6 +76,10 @@ It leaves a position early when α ≥ β. From 17 bars, Alpha-Beta visits 597 p
 **Depth limit (Wenjun):** the cutoff depth is 2. Terminal states are scored first. At the cutoff, `evaluate()`
 estimates from MAX's side: 0.9 if MAX is to move with 1 to 3 bars left, 0.1 if MIN is, and 0.5 if it cannot tell.
 From 8 bars this finds the winning move. From 10 bars it does not, which is how Wenjun can be beaten.
+
+**Finding the turning point:** `turningPoint()` walks back through the finished round. It returns the loser's last move
+where Alpha-Beta scores the position before it as a win for them and the position after it as a loss.
+If there is no such move, the loser never had a win, so there is nothing to rewind to.
 
 **What it guarantees:** Alpha-Beta gives the same score as plain Minimax, the best result against a perfect
 opponent. It cannot win from a losing position unless the opponent makes a mistake.
@@ -133,7 +141,7 @@ Minimax visits 8 nodes and Alpha-Beta visits 6. In the game, open **Search Lab**
 
 | Member | Role | Responsible for | Commit |
 |---|---|---|---|
-| Rami Abbas Mothamedahmed Dadlelmula | Rules designer | Game rules, the 3A melt mechanic, legal and illegal examples | Pending (own commit) |
+| Rami Abbas Mothamedahmed Fadlelmula | Rules designer | Game rules, the 3A melt mechanic, legal and illegal examples | `08182b5`, `c8de7eb` |
 | Wong Xin Yu | Search engineer | Minimax, Alpha-Beta and depth limit in `engine.js`, worked trace, 5-opponent roster & Final Boss | `762bdcc`, `e348d95`, `38c87f2` |
 | Goh Yi Qi | GUI developer | Screens, art, animation and Search Lab | `7b1ecbd`, `bfdcd0d`, `87d5482` |
 | Qian Wenjun | Tester and release lead | Test record, ZIP exchange, live site and download checks | Pending (own commit) |

@@ -28,7 +28,22 @@ Automated run on 21 December 2026 with Node.js and Chromium. Manual checks are i
 | 20 | Extracted ZIP folder | Open `index.html`, play tests 1 to 17 | Playable, no errors | All passed, no errors | Pass |
 | 21 | Local server, `/repo/` subfolder | Play tests 1 to 17 | Playable, no errors | All passed, no errors | Pass |
 
-`node tests/engine.test.js`: 18 of 18 tests passed (including 15-bar Yiqi and 17-bar Final Boss Xinyu).
+`node tests/engine.test.js`: 20 of 20 tests passed (including 15-bar Yiqi, 17-bar Final Boss Xinyu and the turning point).
+
+### Turning point rewind
+
+Automated run on 27 December 2026 with Node.js and Chrome, with `index.html` opened from the folder.
+
+| # | Starting state | Action | Expected | Observed | Pass? |
+|---|---|---|---|---|---|
+| 22 | Rami starts, you lose after taking 3 from 10 | Press "Fix that move" | 10 bars, your turn, later moves removed | 10 bars, your turn, 3 sticks and 1 move kept | Pass |
+| 23 | Rewound to 10 | Best moves | You win with 1 star, Yiqi unlocks | Won, 1 star, Yiqi unlocked | Pass |
+| 24 | After test 23 | Play again, best moves | A clean round still gives 3 stars | Won, 3 stars | Pass |
+| 25 | Rami, lost again after rewinding | Rewind a second time, then restart | Rewinds again, restart gives a full freezer | Rewound twice, restart gave 13 bars and an empty move list | Pass |
+| 26 | Two players, 7 bars, take 3, 1, 2 | Press "Fix that move" | 3 bars, Player 2's turn, 3A still melted | 3 bars, Player 2's turn, 3A shown melted | Pass |
+| 27 | Rami, you start and make no mistake | Lose the round | No rewind offered | Not offered | Pass |
+| 28 | Xinyu, and Mystery Freezer | Give away a win and lose | No rewind offered | Not offered in either | Pass |
+| 29 | Windows 360, 768, 1024 and 1920 px wide | Open the result screen with the new button | All buttons fit | All fit | Pass |
 
 ## 2. Minimax and Alpha-Beta comparison
 
