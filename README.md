@@ -141,7 +141,7 @@ Minimax visits 8 nodes and Alpha-Beta visits 6. In the game, open **Search Lab**
 
 | Member | Role | Responsible for | Commit |
 |---|---|---|---|
-| Rami Abbas Mothamedahmed Dadlelmula | Rules designer | Game rules, the 3A melt mechanic, legal and illegal examples | Pending (own commit) |
+| Rami Abbas Mothamedahmed Fadlelmula | Rules designer | Game rules, the 3A melt mechanic, legal and illegal examples | Pending (own commit) |
 | Wong Xin Yu | Search engineer | Minimax, Alpha-Beta and depth limit in `engine.js`, worked trace, 5-opponent roster & Final Boss | `762bdcc`, `e348d95`, `38c87f2` |
 | Goh Yi Qi | GUI developer | Screens, art, animation and Search Lab | `7b1ecbd`, `bfdcd0d`, `87d5482` |
 | Qian Wenjun | Tester and release lead | Test record, ZIP exchange, live site and download checks | Pending (own commit) |
