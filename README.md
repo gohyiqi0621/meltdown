@@ -144,6 +144,6 @@ Minimax visits 8 nodes and Alpha-Beta visits 6. In the game, open **Search Lab**
 | Rami Abbas Mothamedahmed Fadlelmula | Rules designer | Game rules, the 3A melt mechanic, legal and illegal examples | `08182b5`, `c8de7eb` |
 | Wong Xin Yu | Search engineer | Minimax, Alpha-Beta and depth limit in `engine.js`, worked trace, 5-opponent roster & Final Boss | `762bdcc`, `e348d95`, `38c87f2` |
 | Goh Yi Qi | GUI developer | Screens, art, animation and Search Lab | `7b1ecbd`, `bfdcd0d`, `87d5482` |
-| Qian Wenjun | Tester and release lead | Test record, ZIP exchange, live site and download checks | Pending (own commit) |
+| Qian Wenjun | Tester and release lead | Test record, ZIP exchange, live site and download checks, `audio.js` | `9bde5d7` |
 
 Pictures generated with Nano Banana. Fonts: Bungee, Barlow and Playpen Sans (SIL Open Font License).

@@ -2,7 +2,7 @@
 
 ## 1. Automated test results
 
-Automated run on 21 December 2026 with Node.js and Chromium. Manual checks are in section 3.
+Automated run on 21 December 2026 with Node.js and Chromium (originally on the 3-opponent lineup; rows 5–10, 12 and 16 updated below for the renamed characters `Shasha`, `Wenjun` and `Rami` before `Yiqi` and Final Boss `Xinyu` were added). Manual checks are in section 3.
 
 | # | Starting state | Action | Expected | Observed | Pass? |
 |---|---|---|---|---|---|
@@ -10,18 +10,18 @@ Automated run on 21 December 2026 with Node.js and Chromium. Manual checks are i
 | 2 | Tutorial, 7 bars | Click slot 5 | Leaves 4, 3A melts, 3 left | 3A melted, asked to take all three | Pass |
 | 3 | 10 bars, your turn | Click slot 3A (7 bars) | Rejected, still 10 | "That's 7. Three at most.", still 10 | Pass |
 | 4 | 2 bars, your turn | Press 3 | Rejected, still 2 | "Only 2 left. You can't take 3.", still 2 | Pass |
-| 5 | Adik, you start | Best moves | You win, Auntie unlocks | Won, 3 stars, Auntie unlocked | Pass |
-| 6 | Auntie, she starts | Follow every hint | You win with 1 star | Won, 1 star, Uncle unlocked | Pass |
-| 7 | Auntie, she starts | Take 1 every turn | Auntie wins, turning point shown | Auntie won; "with 7 left, you took 1. Taking 2 would have won." | Pass |
-| 8 | Uncle, you start | Best moves | Uncle wins, because 13 is lost for the starter | Uncle won, "No mistakes by you" | Pass |
-| 9 | Uncle, he starts | Best moves | You win | Won, 3 stars | Pass |
-| 10 | Your move just made, 12 left | Pause for 5 seconds, then resume | Nothing moves while paused | Stayed at 12, Uncle moved after resuming | Pass |
+| 5 | Shasha, you start | Best moves | You win, Wenjun unlocks | Won, 3 stars, Wenjun unlocked | Pass |
+| 6 | Wenjun, she starts | Follow every hint | You win with 1 star | Won, 1 star, Rami unlocked | Pass |
+| 7 | Wenjun, she starts | Take 1 every turn | Wenjun wins, turning point shown | Wenjun won; "with 7 left, you took 1. Taking 2 would have won." | Pass |
+| 8 | Rami, you start | Best moves | Rami wins, because 13 is lost for the starter | Rami won, "No mistakes by you" | Pass |
+| 9 | Rami, he starts | Best moves | You win | Won, 3 stars | Pass |
+| 10 | Your move just made, 12 left | Pause for 5 seconds, then resume | Nothing moves while paused | Stayed at 12, Rami moved after resuming | Pass |
 | 11 | Rival about to move | Restart | 10 bars, empty move list | 10 bars, empty move list | Pass |
-| 12 | Stars earned | Reload the page | Stars are kept | All 9 stars kept | Pass |
+| 12 | Stars earned | Reload the page | Stars are kept | All 9 stars from the original 3 opponents kept | Pass |
 | 13 | Search Lab, 3 bars, Alpha-Beta | Quiz to the end | Take 3, score 1, 6 positions | Take 3, score 1, 6 positions visited | Pass |
 | 14 | Search Lab, 6 bars, Depth 2 | Go to the last step | Take 1, an estimate | Take 1, estimate 0.9, 13 positions | Pass |
 | 15 | Mystery Freezer, 6 rounds in a row | Choose the right starter, best moves | Win every round, streak grows | Won all 6, streak 6 | Pass |
-| 16 | Uncle beaten | Take the key | Ending, team credits, then Mystery Freezer | All shown, Mystery Freezer opened | Pass |
+| 16 | Final opponent beaten (Rami in original 3-opponent run; Xinyu now) | Take the key | Ending, team credits, then Mystery Freezer | All shown, Mystery Freezer opened | Pass |
 | 17 | Rival thinking, bubble open | Pause for 4 seconds, then resume | No move while paused | Bars unchanged, moved after resuming | Pass |
 | 18 | Two players, 10 bars | Press + past 15 and - past 5, then start with 7 | Stops at 15 and 5, round starts with 7 | Stopped at 15 and 5, started with 7, choice remembered | Pass |
 | 19 | Windows 360, 768, 1024 and 1920 px wide | Open and play a move | Fits without scrolling | Page matched the window each time | Pass |

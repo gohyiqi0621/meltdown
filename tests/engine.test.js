@@ -164,7 +164,7 @@ test("turning point: every possible round from 10 bars rewinds to a forced win, 
 
 console.log("\n" + passed + " passed\n\nNodes visited, same move order, full depth, MAX to move");
 console.log("bars | score | move | Minimax | Alpha-Beta");
-for (let n = 1; n <= 13; n += 1) {
+for (let n = 1; n <= 17; n += 1) {
   const s = G.createState(n), mm = G.minimax(s), ab = G.alphaBeta(s);
   console.log([n, ab.score, ab.move, mm.visited, ab.visited].join(" | "));
 }
