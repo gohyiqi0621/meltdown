@@ -153,7 +153,7 @@
 
   /* ---------- match ---------- */
   const takeButtons = [...document.querySelectorAll("[data-take]")];
-  let mode, rival, state, human, busy = true, moves, hints, slips, timers = [], lesson = 0, turnCount, paused = false, streak = 0, choosing = false;
+  let mode, rival, state, human, busy = true, moves, hints, slips, rewinds, timers = [], lesson = 0, turnCount, paused = false, streak = 0, choosing = false;
   const versus = () => mode === "solo" || mode === "mystery";
   const LESSONS = [
     { take: 1, say: "Welcome to my freezer. Take the last ice cream on the right. Click it, or press 1." },
@@ -174,7 +174,7 @@
   const other = (side) => (side === "MAX" ? "MIN" : "MAX");
   const isHuman = (side) => !versus() || side === human;
   const nameOf = (side) => mode === "friend" ? (side === "MAX" ? "Player 1" : "Player 2") : side === human ? "You" : LEVELS[rival].name;
-  const canWin = (s, side) => G.alphaBeta(s).score === (side === "MAX" ? 1 : 0);
+  const canWin = G.canWin;
   const myTurn = () => screen === "match" && !busy && !paused && !covered() && !G.isTerminal(state) && isHuman(state.turn);
   const line = (list) => list[turnCount % list.length];
 
@@ -196,7 +196,7 @@
     // Mystery rounds: about half start from a lost size (9 or 13), so "always go first" fails.
     const surprise = Math.random() < 0.5 ? [9, 13][Math.floor(Math.random() * 2)] : [8, 10, 11, 12, 14, 15][Math.floor(Math.random() * 6)];
     state = G.createState(kind === "mystery" ? surprise : kind === "friend" ? save.friendBars : kind === "lesson" ? 8 : LEVELS[id].bars);
-    moves = []; hints = 0; slips = 0; lesson = 0; turnCount = 0; busy = true;
+    moves = []; hints = 0; slips = 0; rewinds = 0; lesson = 0; turnCount = 0; busy = true;
     buildBars(state.bars);
     document.querySelectorAll(".sticks").forEach((s) => s.replaceChildren());
     $("log").replaceChildren();
@@ -315,17 +315,19 @@
     slots().forEach((s, i) => s.classList.toggle("off", i >= state.bars));
   }
 
+  function addStick(side, flavour) {
+    const pile = document.querySelector(`.side[data-side="${side}"] .sticks`), stick = document.createElement("i");
+    stick.style.setProperty("--c", COLORS[flavour]);
+    stick.style.rotate = ((pile.children.length * 7) % 13) - 6 + "deg";
+    pile.append(stick);
+  }
+
   // The ice cream flies to whoever took it and leaves its stick there.
   function fly(slot, side, order, flavour) {
     const pile = document.querySelector(`.side[data-side="${side}"] .sticks`), bar = slot.querySelector(".bar");
     const a = bar.getBoundingClientRect(), b = pile.getBoundingClientRect();
     const dx = (b.left + b.width / 2 - a.left - a.width / 2) / scale, dy = (b.top - a.top) / scale;
-    const land = () => {
-      const stick = document.createElement("i");
-      stick.style.setProperty("--c", COLORS[flavour]);
-      stick.style.rotate = ((pile.children.length * 7) % 13) - 6 + "deg";
-      pile.append(stick);
-    };
+    const land = () => addStick(side, flavour);
     slot.classList.add("gone");
     if (FX.still) return land();
     FX.burst((a.left + a.width / 2 - stage.getBoundingClientRect().left) / scale, (a.top + a.height / 2 - stage.getBoundingClientRect().top) / scale, "#e8f7fb", 9, 200);
@@ -500,6 +502,32 @@
     say(canWin(state, state.turn) ? `Take ${best}. You can win from here.` : `Take ${best} and hope. Perfect play beats you from here.`);
   }
 
+  /* ---------- rewind ---------- */
+  // Rewinding is help, so it follows the hint rule: not in the Mystery Freezer and not against Xinyu.
+  const canRewind = () => mode === "friend" || (mode === "solo" && rival !== "xinyu");
+
+  // Put the round back to just before moves[index], so that player can choose again.
+  function rewind(index) {
+    const { before, take, side } = moves[index], n = moves[0].before.bars;
+    clearTimers();
+    moves = moves.slice(0, index);
+    state = before;
+    turnCount = index;
+    rewinds += 1;
+    busy = false;
+    buildBars(n);
+    slots().forEach((s, i) => s.classList.toggle("gone", i >= state.bars));
+    if (moves.some((m) => m.before.bars - m.take === G.UNSTABLE)) slots()[3].classList.add("melted");
+    document.querySelectorAll(".sticks").forEach((s) => s.replaceChildren());
+    moves.forEach((m) => { for (let i = 0; i < m.take; i += 1) addStick(m.side, FLAVOURS[m.before.bars - 1 - i]); });
+    [...$("log").children].slice(index).forEach((li) => li.remove());
+    $("think").hidden = true;
+    $("thought").hidden = true;
+    go("match");
+    render();
+    say(`Back to ${state.bars} left. ${nameOf(side)} took ${take} last time. Try another way.`, "think");
+  }
+
   /* ---------- result ---------- */
   function finish() {
     const side = G.winner(state), solo = versus(), mystery = mode === "mystery", won = !solo || side === human;
@@ -513,12 +541,14 @@
     say(solo ? (won ? LEVELS[rival].lost : LEVELS[rival].won) : "Good round. Another one?", solo && won ? "upset" : "happy");
     Sound.play(won ? "win" : "lose");
     if (won) FX.sticks(Object.values(COLORS));
-    const earned = mode === "solo" && won ? 1 + (hints === 0 ? 1 : 0) + (hints === 0 && slips === 0 ? 1 : 0) : 0;
+    const helped = hints + rewinds > 0;
+    const earned = mode === "solo" && won ? 1 + (helped ? 0 : 1) + (helped || slips ? 0 : 1) : 0;
     const wasOpen = ORDER.filter(isOpen).length;
     if (earned > (save.stars[rival] || 0)) { save.stars[rival] = earned; store(); }
     const next = mode === "solo" && won ? ORDER[ORDER.indexOf(rival) + 1] : null;
-    let text = review(other(side));
-    if (mode === "solo" && won && earned < 3) text += hints ? " Win without hints for more stars." : " Win without a single slip for the third star.";
+    const slip = G.turningPoint(moves, other(side));
+    let text = review(other(side), slip);
+    if (mode === "solo" && won && earned < 3) text += helped ? ` Win without ${rewinds ? "hints or rewinding" : "hints"} for more stars.` : " Win without a single slip for the third star.";
     if (solo && ORDER.filter(isOpen).length > wasOpen) text = `${LEVELS[next].name} wants to play you now. ` + text;
     if (mode === "solo" && won && rival === "xinyu") text = "You beat the final boss and conquered the whole stall. " + text;
     if (mystery) {
@@ -537,14 +567,13 @@
     else if (!won) [label, onNext] = ["Try again", again];
     else if (next) [label, onNext] = [`Play ${LEVELS[next].name}`, () => { chosen = next; showSelect(); }];
     else [label, onNext] = ["Take the key", showEnding];
-    later(() => showResult(title, text, solo && won ? earned : 0, label, onNext, lucky), 1500);
+    const undo = slip >= 0 && !(solo && won) && canRewind() ? () => { Sound.play("pick"); rewind(slip); } : null;
+    later(() => showResult(title, text, solo && won ? earned : 0, label, onNext, lucky, undo), 1500);
   }
 
-  // Find the last move where the loser still had a win.
-  function review(loser) {
+  // Explain the turning point, or why there was none.
+  function review(loser, slip) {
     const who = nameOf(loser) === "You" ? "you" : nameOf(loser);
-    let slip = -1;
-    moves.forEach((m, i) => { if (m.side === loser && canWin(m.before, loser) && !canWin(G.applyMove(m.before, m.take), loser)) slip = i; });
     if (slip >= 0) {
       const m = moves[slip];
       $("log").children[slip].classList.add("slip");
@@ -554,7 +583,7 @@
     return `No mistakes by ${who}. With ${n} bars, whoever goes ${starts ? "first" : "second"} can always win.`;
   }
 
-  function showResult(title, text, earned, nextLabel, onNext, lucky = -1) {
+  function showResult(title, text, earned, nextLabel, onNext, lucky = -1, onRewind = null) {
     $("lucky").hidden = lucky < 0;
     $("lucky").textContent = lucky < 0 ? "" : LUCKY[lucky];
     $("resultTitle").textContent = title;
@@ -565,6 +594,8 @@
     $("log").hidden = mode === "lesson";
     $("resultNext").textContent = nextLabel;
     $("resultNext").onclick = onNext;
+    $("resultRewind").hidden = !onRewind;
+    $("resultRewind").onclick = onRewind;
     $("resultRetry").hidden = / again$|^Next freezer/.test(nextLabel);
     open("result");
     for (let i = 0; i < earned; i += 1) setTimeout(() => Sound.play("star"), 500 + i * 220);

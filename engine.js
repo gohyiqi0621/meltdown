@@ -131,9 +131,24 @@
   const alphaBeta = (state, options) => search(state, true, options);
   const depthLimited = (state, depth, options) => search(state, false, { ...options, depth });
 
+  // True if this side wins from here with perfect play.
+  const canWin = (state, side) => alphaBeta(state).score === (side === "MAX" ? 1 : 0);
+
+  /* The last move where `loser` still had a win and gave it away, or -1 if there was none.
+   * moves is the round so far: [{ before: state, take, side }].
+   */
+  function turningPoint(moves, loser) {
+    for (let i = moves.length - 1; i >= 0; i -= 1) {
+      const { before, take, side } = moves[i];
+      if (side === loser && canWin(before, loser) && !canWin(applyMove(before, take), loser)) return i;
+    }
+    return -1;
+  }
+
   const api = {
     START_BARS, UNSTABLE, createState, legalMoves, isLegal, applyMove,
     isTerminal, winner, utility, evaluate, minimax, alphaBeta, depthLimited,
+    canWin, turningPoint,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Meltdown = api;
